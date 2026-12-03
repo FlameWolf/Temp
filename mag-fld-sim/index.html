@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="theme-color" content="#133e36"/>
+		<title>Magnetic field simulator &#xB7; Fieldwork</title>
+		<script>
+			try {
+				document.documentElement.dataset.theme = localStorage.getItem("fieldwork-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			} catch {}
+		</script>
+		<link rel="stylesheet" href="style.css"/>
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="topinner">
+				<div class="brand">
+					<svg viewBox="0 0 42 36" fill="none" aria-hidden="true">
+						<g stroke="currentColor" stroke-width="1.65"><path d="M7 19C-1 11 10 0 23 5c8 3 11 8 13 13M7 20C2 13 13 4 23 9c6 3 8 6 10 11M9 22c-3-6 6-14 14-9 3 2 5 5 7 8M35 17c8 8-3 19-16 14-8-3-11-8-13-13M35 16c5 7-6 16-16 11-6-3-8-6-10-11M33 14c3 6-6 14-14 9-3-2-5-5-7-8"/></g>
+					</svg>
+					<span>Fieldwork</span>
+				</div>
+				<div class="headtools">
+					<button id="guideOpen"><i data-icon="book"></i><span>Field guide</span></button><span class="divider"></span><button id="theme" class="theme-button" aria-label="Switch to dark mode"></button>
+				</div>
+			</div>
+		</header>
+		<main>
+			<div class="intro">
+				<div>
+					<h1>Magnetic field simulator</h1>
+					<p>Explore the field around a bar magnet and its interaction with Earth's field.</p>
+				</div>
+				<button id="reset" class="neutral"><i data-icon="reset"></i>Reset</button>
+			</div>
+			<div class="layout">
+				<div class="leftcol">
+					<section class="card workspace" aria-labelledby="workTitle">
+						<div class="workspace-head">
+							<div class="section-title">
+								<i data-icon="scan"></i>
+								<h2 id="workTitle">Field workspace</h2>
+							</div>
+							<div class="segmented" aria-label="Field visualization">
+								<button id="flux" aria-pressed="true"><i data-icon="waves"></i>Flux lines</button><button id="filings" aria-pressed="false"><i data-icon="filings"></i>Iron filings</button>
+							</div>
+						</div>
+						<div class="plot" id="plot" tabindex="0" role="group" aria-label="Magnetic field workspace. Click to place the compass, drag to move it, or use the arrow keys.">
+							<canvas id="field"></canvas><canvas id="probe"></canvas>
+							<div class="view-tag"><span></span>LIVE VIEW</div>
+							<div class="plot-hint" id="plotHint"><i data-icon="move"></i>Drag compass to explore</div>
+						</div>
+						<div class="legend">
+							<span id="fieldLegend"><b class="line-key"></b><span>Resultant field</span></span>
+							<span id="earthLegend"><b class="earth-key"></b>Earth's field</span><span id="nullLegend"><b class="null-key"></b>Null point</span>
+						</div>
+					</section>
+					<section class="card compass-card" aria-labelledby="compassTitle">
+						<div class="compass-head">
+							<div class="section-title">
+								<i data-icon="compass"></i>
+								<h2 id="compassTitle">Compass</h2>
+							</div>
+							<label class="inline-control">Show compass<input id="showCompass" type="checkbox" role="switch" checked/><span class="switch"></span></label>
+						</div>
+						<div class="readouts">
+							<div>
+								<span>Position <small>(cm)</small></span>
+								<strong id="position">&#x2014;</strong>
+							</div>
+							<div><span>Resultant strength</span><strong id="total">&#x2014;</strong></div>
+							<div><span>Dominant field</span><strong id="dominant">&#x2014;</strong></div>
+						</div>
+						<div class="compass-foot">
+							<button id="jump" class="accent-button"><i data-icon="target"></i>Nearest null point</button><label class="inline-control trace-control"><input type="checkbox" id="trace"/><span class="tickbox"></span>Trace field line</label>
+						</div>
+					</section>
+				</div>
+				<aside class="card controls" aria-labelledby="controlsTitle">
+					<div class="control-head section-title">
+						<i data-icon="settings"></i>
+						<h2 id="controlsTitle">Controls</h2>
+					</div>
+					<section class="control-section">
+						<h3>
+							<span class="icon-tile"><i data-icon="magnet"></i></span>Bar magnet
+						</h3>
+						<div class="range-row"><label for="strength">Strength</label><output for="strength" id="strengthVal"></output><input id="strength" type="range" min="10" max="100" step="1" value="70"/></div>
+						<div class="range-row"><label for="length">Size</label><output for="length" id="lengthVal"></output><input id="length" type="range" min="6" max="20" step=".5" value="14"/></div>
+						<div class="select-row">
+							<label for="direction">North pole direction</label>
+							<div class="select-wrap">
+								<select id="direction">
+									<option value="0">East</option>
+									<option value="-45">Northeast</option>
+									<option value="-90">North</option>
+									<option value="-135">Northwest</option>
+									<option value="180" selected>West</option>
+									<option value="135">Southwest</option>
+									<option value="90">South</option>
+									<option value="45">Southeast</option>
+								</select>
+								<i data-icon="chevron"></i>
+							</div>
+						</div>
+					</section>
+					<section class="control-section">
+						<div class="group-row">
+							<h3>
+								<span class="icon-tile"><i data-icon="globe"></i></span>Earth's field
+							</h3>
+							<label class="toggle-only"><input id="earth" type="checkbox" role="switch" aria-label="Enable Earth's field" checked/><span class="switch"></span></label>
+						</div>
+						<div class="range-row" id="earthRange"><label for="earthStrength">Strength</label><output for="earthStrength" id="earthStrengthVal"></output><input id="earthStrength" type="range" min="10" max="80" step="1" value="40"/></div>
+					</section>
+					<section class="control-section">
+						<h3>
+							<span class="icon-tile"><i data-icon="layers"></i></span>Field display
+						</h3>
+						<div id="fluxControls">
+							<div class="range-row"><label for="density">Line density</label><output id="densityVal" for="density"></output><input id="density" type="range" min="1" max="10" value="6"/></div>
+							<label class="inline-control full">Direction arrows<input type="checkbox" role="switch" id="arrows" checked/><span class="switch"></span></label>
+							<label class="inline-control full">Highlight Earth's field<input type="checkbox" role="switch" id="highlight" checked/><span class="switch"></span></label>
+						</div>
+						<div id="filingControls" hidden>
+							<div class="range-row"><label for="grains">Filing density</label><output for="grains" id="grainsVal"></output><input id="grains" type="range" min="1" max="10" value="6"/></div>
+							<div class="range-row"><label for="grainLength">Grain length</label><output for="grainLength" id="grainLengthVal"></output><input id="grainLength" type="range" min="1" max="8" value="3" step=".5"/></div>
+							<button class="accent-button" id="sprinkle"><i data-icon="filings"></i>Sprinkle fresh filings</button>
+						</div>
+					</section>
+					<section class="control-section last">
+						<h3>
+							<span class="icon-tile"><i data-icon="compass"></i></span>Compass size
+						</h3>
+						<div class="range-row"><label for="compassSize">Diameter</label><output for="compassSize" id="compassSizeVal"></output><input id="compassSize" type="range" min="52" max="112" value="82" step="2"/></div>
+					</section>
+				</aside>
+			</div>
+		</main>
+		<dialog id="guide">
+			<div class="dialog-head">
+				<div class="section-title">
+					<i data-icon="book"></i>
+					<h2>Field guide</h2>
+				</div>
+				<button id="closeGuide" class="icon-button" aria-label="Close field guide"><i data-icon="close"></i></button>
+			</div>
+			<div class="guide-text">
+				<h3>Reading the field</h3>
+				<p>Solid lines follow the combined field of the magnet and Earth. Arrows show the local field direction. The dashed blue overlay shows Earth's uniform field pointing north, toward the top of the workspace.</p>
+				<h3>Exploring with the compass</h3>
+				<p>Click or tap the plot to place the compass, or drag it. Use the arrow keys in the workspace for fine steps and hold Shift for larger steps. The red needle follows whichever field is stronger at its position. Trace field line follows the combined field through the compass.</p>
+				<h3>Finding a null point</h3>
+				<p>A null point is where the two fields cancel. Select Nearest null point to move the compass there. A ring replaces the needle because the resultant field has no direction.</p>
+				<h3>How the model works</h3>
+				<p>The plot is a two-dimensional slice through the field of two opposite, softened magnetic poles. Magnet strength scales both poles, and magnet size sets their separation. Iron filings sample the same combined field at many individual locations.</p>
+			</div>
+		</dialog>
+		<div id="notice" role="status" aria-live="polite"></div>
+		<script src="physics.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>
