@@ -296,12 +296,16 @@
 							if (!dispersion) {
 								const px = (S / 2 + rx * scale) | 0;
 								const py = (S / 2 + ry * scale) | 0;
-								if (px >= 0 && px < S && py >= 0 && py < S) A[1][py * S + px] += 1;
+								if (px >= 0 && px < S && py >= 0 && py < S) {
+									A[1][py * S + px] += 1;
+								}
 							} else {
 								for (let k = 0; k < 3; k++) {
 									const px = (S / 2 + rx * scale * f[k]) | 0;
 									const py = (S / 2 + ry * scale * f[k]) | 0;
-									if (px >= 0 && px < S && py >= 0 && py < S) A[k][py * S + px] += 1;
+									if (px >= 0 && px < S && py >= 0 && py < S) {
+										A[k][py * S + px] += 1;
+									}
 								}
 							}
 						}
@@ -339,9 +343,13 @@
 					drawHeightMap(c);
 
 					let desc;
-					if (Math.abs(c) < 0.15) desc = "Separable reeds: square outline with straight caustics.";
-					else if (Math.abs(c) < 0.75) desc = "Partly coupled: rounded super-ellipse outline with inner cusps.";
-					else desc = "Strong coupling: nearly circular rim with a four-cusped inner caustic.";
+					if (Math.abs(c) < 0.15) {
+						desc = "Separable reeds: square outline with straight caustics.";
+					} else if (Math.abs(c) < 0.75) {
+						desc = "Partly coupled: rounded super-ellipse outline with inner cusps.";
+					} else {
+						desc = "Strong coupling: nearly circular rim with a four-cusped inner caustic.";
+					}
 					V("stat").textContent = (N * N).toLocaleString() + " rays traced. " + desc;
 				}
 

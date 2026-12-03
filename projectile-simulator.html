@@ -9,7 +9,9 @@
 			// (Inside a Claude artifact, the theme script further down reads window.storage instead.)
 			try {
 				const saved = window.storage ? null : localStorage.getItem("projectile-theme");
-				if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+				if (saved === "light" || saved === "dark") {
+					document.documentElement.dataset.theme = saved;
+				}
 			} catch {
 				// Storage is blocked, so the page follows the system setting.
 			}
@@ -415,7 +417,9 @@
 				async function load() {
 					try {
 						const saved = window.storage ? (await window.storage.get(KEY, false)).value : localStorage.getItem(KEY);
-						if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+						if (saved === "light" || saved === "dark") {
+							root.dataset.theme = saved;
+						}
 					} catch {
 						// Nothing saved yet, or storage is blocked: keep following the system.
 					}
@@ -424,8 +428,11 @@
 
 				async function save(theme) {
 					try {
-						if (window.storage) await window.storage.set(KEY, theme, false);
-						else localStorage.setItem(KEY, theme);
+						if (window.storage) {
+							await window.storage.set(KEY, theme, false);
+						} else {
+							localStorage.setItem(KEY, theme);
+						}
 					} catch {
 						// Storage is blocked: the choice lasts until the page is closed.
 					}
@@ -583,7 +590,9 @@
 					landed: false
 				};
 				shots.push(current);
-				if (shots.length > MAX_SHOTS) Composite.remove(engine.world, shots.shift().ball);
+				if (shots.length > MAX_SHOTS) {
+					Composite.remove(engine.world, shots.shift().ball);
+				}
 				showSimulated();
 			}
 
@@ -599,14 +608,18 @@
 			// After every physics step, extend the trail and live stats of each flying shot.
 			Events.on(engine, "afterUpdate", () => {
 				for (const shot of shots) {
-					if (shot.landed) continue;
+					if (shot.landed) {
+						continue;
+					}
 					const { x, y } = shot.ball.position;
 					shot.trail.push({ x, y });
 					shot.range = (x - LAUNCH.x) / SCALE;
 					shot.height = Math.max(shot.height, (LAUNCH.y - y) / SCALE);
 					shot.time = (engine.timing.timestamp - shot.startTime) / 1000;
 				}
-				if (current && !current.landed) showSimulated();
+				if (current && !current.landed) {
+					showSimulated();
+				}
 			});
 
 			// The first touch with the ground ends a flight.
@@ -614,14 +627,18 @@
 				for (const { bodyA, bodyB } of event.pairs) {
 					const ball = bodyA === ground ? bodyB : bodyB === ground ? bodyA : null;
 					const shot = shots.find(s => s.ball === ball);
-					if (!shot || shot.landed) continue;
+					if (!shot || shot.landed) {
+						continue;
+					}
 
 					shot.landed = true;
 					shot.range = (ball.position.x - LAUNCH.x) / SCALE;
 					shot.time = (engine.timing.timestamp - shot.startTime) / 1000;
 					shot.trail.push({ x: ball.position.x, y: ball.position.y });
 					ball.frictionAir = 0.05; // let it roll to a stop near where it landed
-					if (shot === current) showSimulated();
+					if (shot === current) {
+						showSimulated();
+					}
 				}
 			});
 
@@ -739,7 +756,9 @@
 					const x = LAUNCH.x + px(m);
 					const text = `${m} m`;
 					const half = ctx.measureText(text).width / 2 + 16 * textScale; // label plus a gap
-					if (x + half < rLabel.left || x - half > rLabel.right) ctx.fillText(text, x, GROUND_Y + 26);
+					if (x + half < rLabel.left || x - half > rLabel.right) {
+						ctx.fillText(text, x, GROUND_Y + 26);
+					}
 				}
 				ctx.textAlign = "left";
 				ctx.textBaseline = "top";
@@ -806,7 +825,9 @@
 					ctx.translate(-LAUNCH.x, -LAUNCH.y);
 					ctx.lineWidth = 2 * view.zoom;
 					ctx.beginPath();
-					for (const point of shot.trail) ctx.lineTo(point.x, point.y);
+					for (const point of shot.trail) {
+						ctx.lineTo(point.x, point.y);
+					}
 					ctx.stroke();
 					ctx.restore();
 
@@ -872,11 +893,15 @@
 				showSimulated();
 			}
 
-			for (const id of ["speed", "angle", "drag"]) $(id).addEventListener("input", settingsChanged);
+			for (const id of ["speed", "angle", "drag"]) {
+				$(id).addEventListener("input", settingsChanged);
+			}
 
 			$("world").addEventListener("input", () => {
 				const g = WORLDS[$("world").value];
-				if (g) $("gravity").value = g; // "Custom" keeps the current gravity
+				if (g) {
+					$("gravity").value = g; // "Custom" keeps the current gravity
+				}
 				settingsChanged();
 			});
 

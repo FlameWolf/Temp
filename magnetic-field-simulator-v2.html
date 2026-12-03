@@ -10,7 +10,9 @@
 				try {
 					t = localStorage.getItem("mf-theme");
 				} catch (e) {}
-				if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+				if (!t) {
+					t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+				}
 				document.documentElement.dataset.theme = t;
 			})();
 		</script>
@@ -380,7 +382,9 @@
 				};
 				function readColors() {
 					const cs = getComputedStyle(document.documentElement);
-					for (const k of ["bg", "fil", "line", "earth", "trace", "null", "north", "south", "ink", "text", "bezel", "face", "needleS", "pill"]) COL[k] = cs.getPropertyValue("--c-" + k).trim();
+					for (const k of ["bg", "fil", "line", "earth", "trace", "null", "north", "south", "ink", "text", "bezel", "face", "needleS", "pill"]) {
+						COL[k] = cs.getPropertyValue("--c-" + k).trim();
+					}
 				}
 				function applyTheme(t) {
 					document.documentElement.dataset.theme = t;
@@ -396,7 +400,9 @@
 					applyTheme(t);
 				};
 				mq.addEventListener("change", e => {
-					if (!getStored()) applyTheme(e.matches ? "dark" : "light");
+					if (!getStored()) {
+						applyTheme(e.matches ? "dark" : "light");
+					}
 				});
 				/* ================= magnet + Earth field model =================
 					2-D uniformly magnetised bar: two oppositely charged pole faces (±σ).
@@ -449,7 +455,9 @@
 					const s = M.sigma;
 					let bx = s * (a2a - a2b - (a1a - a1b));
 					const by = 0.5 * s * (l2a - l2b - (l1a - l1b));
-					if (xl > -M.hl && xl < M.hl && yl > -M.hw && yl < M.hw) bx -= TAU * s; // field "above" the bar (H-like)
+					if (xl > -M.hl && xl < M.hl && yl > -M.hw && yl < M.hw) {
+						bx -= TAU * s; // field "above" the bar (H-like)
+					}
 					FX = bx * M.ux + by * M.vx + M.ex;
 					FY = bx * M.uy + by * M.vy + M.ey;
 					if (needA) {
@@ -477,7 +485,9 @@
 				let nulls = [];
 				function findNulls() {
 					nulls = [];
-					if (M.E < 1e-6) return;
+					if (M.E < 1e-6) {
+						return;
+					}
 					const found = [],
 						nx = 26,
 						ny = 18;
@@ -492,7 +502,9 @@
 									by = FY,
 									J = jac(x, y);
 								const det = J[0] * J[3] - J[1] * J[2];
-								if (Math.abs(det) < 1e-12) break;
+								if (Math.abs(det) < 1e-12) {
+									break;
+								}
 								let dx = -(J[3] * bx - J[1] * by) / det,
 									dy = -(-J[2] * bx + J[0] * by) / det;
 								const st = Math.hypot(dx, dy);
@@ -502,18 +514,30 @@
 								}
 								x += dx;
 								y += dy;
-								if (x < -0.2 * W || x > 1.2 * W || y < -0.2 * H || y > 1.2 * H) break;
+								if (x < -0.2 * W || x > 1.2 * W || y < -0.2 * H || y > 1.2 * H) {
+									break;
+								}
 								if (st < 1e-4) {
 									ok = true;
 									break;
 								}
 							}
-							if (!ok) continue;
+							if (!ok) {
+								continue;
+							}
 							field(x, y, false);
-							if (Math.hypot(FX, FY) > 1e-3 * M.E) continue;
-							if (x < 8 || x > W - 8 || y < 8 || y > H - 8) continue;
-							if (Math.abs(LX) < M.hl + 2 && Math.abs(LY) < M.hw + 2) continue;
-							if (found.some(p => Math.hypot(p.x - x, p.y - y) < 3)) continue;
+							if (Math.hypot(FX, FY) > 1e-3 * M.E) {
+								continue;
+							}
+							if (x < 8 || x > W - 8 || y < 8 || y > H - 8) {
+								continue;
+							}
+							if (Math.abs(LX) < M.hl + 2 && Math.abs(LY) < M.hw + 2) {
+								continue;
+							}
+							if (found.some(p => Math.hypot(p.x - x, p.y - y) < 3)) {
+								continue;
+							}
 							found.push({ x, y, sep: null });
 						}
 					nulls = found;
@@ -527,7 +551,9 @@
 							b = (J[1] + J[2]) / 2;
 						const m = (a + d) / 2,
 							r = Math.hypot((a - d) / 2, b);
-						if (!(m + r > 0 && m - r < 0)) continue; // saddle (X-point) expected
+						if (!(m + r > 0 && m - r < 0)) {
+							continue; // saddle (X-point) expected
+						}
 						const th = 0.5 * Math.atan2(2 * b, a - d),
 							ex = Math.cos(th),
 							ey = Math.sin(th);
@@ -570,7 +596,9 @@
 					PY[n] = y;
 					n++;
 					for (let s = 0; s < maxSteps && n < PX.length; s++) {
-						if (dirAt(x, y) < 1e-7) break;
+						if (dirAt(x, y) < 1e-7) {
+							break;
+						}
 						const k1x = DX,
 							k1y = DY;
 						dirAt(x + 0.5 * h * k1x, y + 0.5 * h * k1y);
@@ -587,11 +615,15 @@
 						PX[n] = x;
 						PY[n] = y;
 						n++;
-						if (x < -3 || x > W + 3 || y < -3 || y > H + 3) break;
+						if (x < -3 || x > W + 3 || y < -3 || y > H + 3) {
+							break;
+						}
 						const dx = x - M.cx,
 							dy = y - M.cy;
 						const ins = Math.abs(dx * M.ux + dy * M.uy) < M.hl && Math.abs(dx * M.vx + dy * M.vy) < M.hw;
-						if (ins !== startIn) break;
+						if (ins !== startIn) {
+							break;
+						}
 					}
 					return n;
 				}
@@ -620,17 +652,33 @@
 							b = M.hw + 0.7,
 							st = 0.8;
 						const P = (xl, yl, nl, nm) => add(M.cx + xl * M.ux + yl * M.vx, M.cy + xl * M.uy + yl * M.vy, nl * M.ux + nm * M.vx, nl * M.uy + nm * M.vy);
-						for (let t = -b; t < b; t += st) P(a, t, 1, 0);
-						for (let t = a; t > -a; t -= st) P(t, b, 0, 1);
-						for (let t = b; t > -b; t -= st) P(-a, t, -1, 0);
-						for (let t = -a; t < a; t += st) P(t, -b, 0, -1);
+						for (let t = -b; t < b; t += st) {
+							P(a, t, 1, 0);
+						}
+						for (let t = a; t > -a; t -= st) {
+							P(t, b, 0, 1);
+						}
+						for (let t = b; t > -b; t -= st) {
+							P(-a, t, -1, 0);
+						}
+						for (let t = -a; t < a; t += st) {
+							P(t, -b, 0, -1);
+						}
 					} else {
 						// viewport edge, inflow only
 						const m = 1;
-						for (let x = m; x < W - m; x++) add(x, m, 0, 1);
-						for (let y = m; y < H - m; y++) add(W - m, y, -1, 0);
-						for (let x = W - m; x > m; x--) add(x, H - m, 0, -1);
-						for (let y = H - m; y > m; y--) add(m, y, 1, 0);
+						for (let x = m; x < W - m; x++) {
+							add(x, m, 0, 1);
+						}
+						for (let y = m; y < H - m; y++) {
+							add(W - m, y, -1, 0);
+						}
+						for (let x = W - m; x > m; x--) {
+							add(x, H - m, 0, -1);
+						}
+						for (let y = H - m; y > m; y--) {
+							add(m, y, 1, 0);
+						}
 					}
 					return { xs, ys, as, ok };
 				}
@@ -641,7 +689,9 @@
 						const n = L.xs.length;
 						for (let i = 0; i < n; i++) {
 							const j = (i + 1) % n;
-							if (L.ok[i] && L.ok[j]) flux += Math.abs(L.as[j] - L.as[i]);
+							if (L.ok[i] && L.ok[j]) {
+								flux += Math.abs(L.as[j] - L.as[i]);
+							}
 						}
 					}
 					const delta = Math.max(PHI_REF / S.lineDensity, flux / MAX_LINES),
@@ -650,10 +700,14 @@
 						const n = L.xs.length;
 						for (let i = 0; i < n; i++) {
 							const j = (i + 1) % n;
-							if (!(L.ok[i] && L.ok[j])) continue;
+							if (!(L.ok[i] && L.ok[j])) {
+								continue;
+							}
 							const a0 = L.as[i],
 								a1 = L.as[j];
-							if (a0 === a1) continue;
+							if (a0 === a1) {
+								continue;
+							}
 							const k0 = Math.ceil(Math.min(a0, a1) / delta - LEVEL_OFFSET),
 								k1 = Math.floor(Math.max(a0, a1) / delta - LEVEL_OFFSET);
 							for (let k = k0; k <= k1; k++) {
@@ -695,24 +749,32 @@
 							g.fillStyle = col;
 							g.beginPath();
 							g.moveTo(PX[0], PY[0]);
-							for (let i = 1; i < n; i++) g.lineTo(PX[i], PY[i]);
+							for (let i = 1; i < n; i++) {
+								g.lineTo(PX[i], PY[i]);
+							}
 							g.stroke();
 							if (S.arrows) {
 								g.beginPath();
 								for (let i = Math.round((20 + ((si * 47) % 90)) / h); i < n - 2; i += 55) {
 									const c = Math.floor(PY[i] / cell) * gw + Math.floor(PX[i] / cell);
-									if (c < 0 || c >= occ.length || occ[c]) continue;
+									if (c < 0 || c >= occ.length || occ[c]) {
+										continue;
+									}
 									occ[c] = 1;
 									arrowPath(g, PX[i], PY[i], Math.atan2(PY[i + 1] - PY[i - 1], PX[i + 1] - PX[i - 1]), 4.5);
 								}
 								g.fill();
 							}
 						}
-						if (performance.now() > budgetEnd) yield;
+						if (performance.now() > budgetEnd) {
+							yield;
+						}
 					}
 				}
 				function pumpLines(ms) {
-					if (!job) return;
+					if (!job) {
+						return;
+					}
 					budgetEnd = performance.now() + ms;
 					const r = job.next();
 					if (r.done) {
@@ -736,7 +798,9 @@
 						x = Math.random() * W;
 						y = Math.random() * H;
 						field(x, y, false);
-						if (Math.abs(LX) < M.hl + 3 && Math.abs(LY) < M.hw + 3) continue;
+						if (Math.abs(LX) < M.hl + 3 && Math.abs(LY) < M.hw + 3) {
+							continue;
+						}
 						if (Math.random() < 0.3 + 0.7 * Math.min(1, Math.sqrt(Math.hypot(FX, FY) / 1.2))) break; // denser where the field is strong
 					}
 					return { x, y };
@@ -784,13 +848,20 @@
 						c = M.hw + 3,
 						d = [a - LX, LX + a, c - LY, LY + c];
 					let k = 0;
-					for (let i = 1; i < 4; i++) if (d[i] < d[k]) k = i;
+					for (let i = 1; i < 4; i++) {
+						if (d[i] < d[k]) k = i;
+					}
 					let nx = LX,
 						ny = LY;
-					if (k === 0) nx = a;
-					else if (k === 1) nx = -a;
-					else if (k === 2) ny = c;
-					else ny = -c;
+					if (k === 0) {
+						nx = a;
+					} else if (k === 1) {
+						nx = -a;
+					} else if (k === 2) {
+						ny = c;
+					} else {
+						ny = -c;
+					}
 					Body.setPosition(b, { x: M.cx + nx * M.ux + ny * M.vx, y: M.cy + nx * M.uy + ny * M.vy });
 					Body.setVelocity(b, { x: 0, y: 0 });
 				}
@@ -811,7 +882,9 @@
 							continue;
 						}
 						const h = Math.sqrt(FX * FX + FY * FY);
-						if (h < 1e-5) continue;
+						if (h < 1e-5) {
+							continue;
+						}
 						const nx = FX / h,
 							ny = FY / h,
 							hs = h / (h + H0);
@@ -846,14 +919,20 @@
 					comp.h = h;
 					comp.isNull = S.compassOn && h < NULL_H;
 					let al = -0.06 * needle.angularVelocity;
-					if (h > 1e-9) al -= 0.02 * Math.min(h / 0.2, 6) * Math.sin(needle.angle - Math.atan2(FY, FX));
-					if (comp.isNull) al += (Math.random() - 0.5) * 0.09 * (1 - h / NULL_H); // aimless wobble at a null
+					if (h > 1e-9) {
+						al -= 0.02 * Math.min(h / 0.2, 6) * Math.sin(needle.angle - Math.atan2(FY, FX));
+					}
+					if (comp.isNull) {
+						al += (Math.random() - 0.5) * 0.09 * (1 - h / NULL_H); // aimless wobble at a null
+					}
 					needle.torque += (al * needle.inertia) / DT2;
 					Engine.update(compEngine, DT);
 				}
 				function computeTrace() {
 					tracePts = null;
-					if (!S.compassOn || !S.trace) return;
+					if (!S.compassOn || !S.trace) {
+						return;
+					}
 					field(comp.x, comp.y, false);
 					const ins = Math.abs(LX) < M.hl && Math.abs(LY) < M.hw;
 					const n1 = trace(comp.x, comp.y, 2, ins, 2500),
@@ -861,8 +940,12 @@
 						fy = PY.slice(0, n1);
 					const n2 = trace(comp.x, comp.y, -2, ins, 2500),
 						p = [];
-					for (let i = n2 - 1; i > 0; i--) p.push(PX[i], PY[i]);
-					for (let i = 0; i < n1; i++) p.push(fx[i], fy[i]);
+					for (let i = n2 - 1; i > 0; i--) {
+						p.push(PX[i], PY[i]);
+					}
+					for (let i = 0; i < n1; i++) {
+						p.push(fx[i], fy[i]);
+					}
 					tracePts = p;
 				}
 				function toast(msg) {
@@ -886,7 +969,9 @@
 						syncUI();
 					}
 					let best = nulls[0];
-					for (const n of nulls) if (Math.hypot(n.x - comp.x, n.y - comp.y) < Math.hypot(best.x - comp.x, best.y - comp.y)) best = n;
+					for (const n of nulls) {
+						if (Math.hypot(n.x - comp.x, n.y - comp.y) < Math.hypot(best.x - comp.x, best.y - comp.y)) best = n;
+					}
 					glide = { x0: comp.x, y0: comp.y, x1: best.x, y1: best.y, t0: performance.now() };
 				}
 				/* ================= drawing ================= */
@@ -934,7 +1019,9 @@
 							for (const s of n.sep) {
 								ctx.beginPath();
 								ctx.moveTo(s[0], s[1]);
-								for (let i = 2; i < s.length; i += 2) ctx.lineTo(s[i], s[i + 1]);
+								for (let i = 2; i < s.length; i += 2) {
+									ctx.lineTo(s[i], s[i + 1]);
+								}
 								ctx.stroke();
 							}
 					ctx.setLineDash([]);
@@ -962,14 +1049,18 @@
 					ctx.restore();
 				}
 				function drawTrace() {
-					if (!tracePts || tracePts.length < 8 || !S.compassOn || !S.trace) return;
+					if (!tracePts || tracePts.length < 8 || !S.compassOn || !S.trace) {
+						return;
+					}
 					const p = tracePts;
 					ctx.save();
 					ctx.lineJoin = "round";
 					ctx.lineCap = "round";
 					ctx.beginPath();
 					ctx.moveTo(p[0], p[1]);
-					for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+					for (let i = 2; i < p.length; i += 2) {
+						ctx.lineTo(p[i], p[i + 1]);
+					}
 					ctx.strokeStyle = COL.trace;
 					ctx.globalAlpha = 0.25;
 					ctx.lineWidth = 7;
@@ -979,7 +1070,9 @@
 					ctx.stroke();
 					ctx.fillStyle = COL.trace;
 					ctx.beginPath();
-					for (let i = 40; i < p.length / 2 - 2; i += 45) arrowPath(ctx, p[2 * i], p[2 * i + 1], Math.atan2(p[2 * i + 3] - p[2 * i - 1], p[2 * i + 2] - p[2 * i - 2]), 7);
+					for (let i = 40; i < p.length / 2 - 2; i += 45) {
+						arrowPath(ctx, p[2 * i], p[2 * i + 1], Math.atan2(p[2 * i + 3] - p[2 * i - 1], p[2 * i + 2] - p[2 * i - 2]), 7);
+					}
 					ctx.fill();
 					ctx.restore();
 				}
@@ -1022,7 +1115,9 @@
 					ctx.fillText("S", M.cx - (M.ux * L) / 4, M.cy - (M.uy * L) / 4);
 				}
 				function drawEarthLegend() {
-					if (!M.E) return;
+					if (!M.E) {
+						return;
+					}
 					const x = 26,
 						y = H - 22;
 					ctx.save();
@@ -1161,15 +1256,18 @@
 					ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 					ctx.fillStyle = COL.bg;
 					ctx.fillRect(0, 0, W, H);
-					if (S.mode === "filings") drawFilings();
-					else {
+					if (S.mode === "filings") {
+						drawFilings();
+					} else {
 						ctx.drawImage(lfc, 0, 0, W, H);
 						drawNulls(now);
 					}
 					drawTrace();
 					drawMagnet();
 					drawEarthLegend();
-					if (S.compassOn) drawCompass(now);
+					if (S.compassOn) {
+						drawCompass(now);
+					}
 				}
 				/* ================= UI wiring ================= */
 				function showGroups() {
@@ -1181,7 +1279,9 @@
 						$(k).value = S[k];
 						$("o_" + k).textContent = FMT[k](S[k]);
 					}
-					for (const k of CHECKS) $(k).checked = S[k];
+					for (const k of CHECKS) {
+						$(k).checked = S[k];
+					}
 					$("mode_" + S.mode).checked = true;
 					showGroups();
 					$("earth").disabled = !S.earthOn;
@@ -1201,11 +1301,17 @@
 					if (k === "mode") {
 						showGroups();
 						dirty.lines = true;
-					} else if (k === "filDensity") syncFilings();
-					else if (k === "lineDensity" || k === "arrows" || k === "earthColor") dirty.lines = true;
-					else if (["strength", "size", "dir", "earthOn", "earth"].includes(k)) geometryChanged();
-					else if (k === "compassSize") comp.r = S.compassSize;
-					else if (k === "compassOn" || k === "trace") dirty.trace = true;
+					} else if (k === "filDensity") {
+						syncFilings();
+					} else if (k === "lineDensity" || k === "arrows" || k === "earthColor") {
+						dirty.lines = true;
+					} else if (["strength", "size", "dir", "earthOn", "earth"].includes(k)) {
+						geometryChanged();
+					} else if (k === "compassSize") {
+						comp.r = S.compassSize;
+					} else if (k === "compassOn" || k === "trace") {
+						dirty.trace = true;
+					}
 				}
 				for (const k of RANGES)
 					$(k).addEventListener("input", e => {
@@ -1246,7 +1352,9 @@
 					return { x: e.clientX - r.left, y: e.clientY - r.top };
 				};
 				view.addEventListener("pointerdown", e => {
-					if (!S.compassOn) return;
+					if (!S.compassOn) {
+						return;
+					}
 					const p = ptr(e);
 					if (Math.hypot(p.x - comp.x, p.y - comp.y) <= comp.r + 6) {
 						drag = { dx: comp.x - p.x, dy: comp.y - p.y };
@@ -1262,7 +1370,9 @@
 						comp.x = clamp(p.x + drag.dx, 0, W);
 						comp.y = clamp(p.y + drag.dy, 0, H);
 						dirty.trace = true;
-					} else view.style.cursor = S.compassOn && Math.hypot(p.x - comp.x, p.y - comp.y) <= comp.r + 6 ? "grab" : "default";
+					} else {
+						view.style.cursor = S.compassOn && Math.hypot(p.x - comp.x, p.y - comp.y) <= comp.r + 6 ? "grab" : "default";
+					}
 				});
 				const endDrag = () => {
 					drag = null;
@@ -1275,7 +1385,9 @@
 					acc = 0;
 				function frame(now) {
 					requestAnimationFrame(frame);
-					if (!last) last = now;
+					if (!last) {
+						last = now;
+					}
 					acc += Math.min(now - last, 50);
 					last = now;
 					if (dirty.nulls) {
@@ -1304,7 +1416,9 @@
 						comp.x = glide.x0 + (glide.x1 - glide.x0) * e;
 						comp.y = glide.y0 + (glide.y1 - glide.y0) * e;
 						dirty.trace = true;
-						if (t >= 1) glide = null;
+						if (t >= 1) {
+							glide = null;
+						}
 					}
 					if (dirty.trace) {
 						computeTrace();
@@ -1317,7 +1431,9 @@
 						}
 						stepCompass();
 					}
-					if (acc > DT) acc = 0;
+					if (acc > DT) {
+						acc = 0;
+					}
 					draw(now);
 				}
 				function resize() {
@@ -1336,7 +1452,9 @@
 					comp.y = clamp(comp.y, comp.r, H - comp.r);
 					job = null;
 					dirty.lines = dirty.nulls = dirty.seps = dirty.trace = true;
-					if (fil.length) syncFilings();
+					if (fil.length) {
+						syncFilings();
+					}
 				}
 				/* ================= start ================= */
 				applyTheme(document.documentElement.dataset.theme || (mq.matches ? "dark" : "light"));

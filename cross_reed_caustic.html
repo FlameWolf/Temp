@@ -189,10 +189,15 @@
 					const hy = -SIN[j] * (1 + c * cosX);
 					const px = ((hx + RANGE) * SCALE) | 0;
 					const py = ((RANGE - hy) * SCALE) | 0;
-					if (px < 0 || py < 0 || px >= W || py >= W) continue;
+					if (px < 0 || py < 0 || px >= W || py >= W) {
+						continue;
+					}
 					// Crest side: nearer a bump (where crests cross) than a hollow (where grooves cross)
-					if (cosX + cosY > 0) crestHits[py * W + px]++;
-					else grooveHits[py * W + px]++;
+					if (cosX + cosY > 0) {
+						crestHits[py * W + px]++;
+					} else {
+						grooveHits[py * W + px]++;
+					}
 				}
 
 				// Normalise to the mean level of the lit area, then apply a display gamma
