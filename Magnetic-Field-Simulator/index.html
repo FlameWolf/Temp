@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="color-scheme" content="light dark"/>
+		<meta name="theme-color" content="#f4f6fa"/>
+		<title>Magnetic field simulator &#xB7; Fieldwork</title>
+		<meta name="description" content="An interactive magnetic field lab with flux lines, iron filings, and a movable compass."/>
+		<link rel="icon" href="fieldwork.svg" type="image/svg+xml"/>
+		<script>
+			try {
+				const saved = localStorage.getItem("fieldwork-theme");
+				document.documentElement.dataset.theme = ["light", "dark"].includes(saved) ? saved : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+			} catch {
+				document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+			}
+		</script>
+		<link rel="stylesheet" href="styles.css"/>
+		<script defer src="physics.js"></script>
+		<script defer src="simulation.js"></script>
+		<script defer src="app.js"></script>
+	</head>
+	<body>
+		<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+			<defs>
+				<symbol id="i-flux" viewBox="0 0 24 24"><path d="M2 7.2c3.3 0 4.7-3.7 8.1-3.7 4.2 0 5.3 4.6 9.4 4.6H22M2 12c3.3 0 4.7-3.7 8.1-3.7 4.2 0 5.3 4.6 9.4 4.6H22M2 16.8c3.3 0 4.7-3.7 8.1-3.7 4.2 0 5.3 4.6 9.4 4.6H22"/></symbol>
+				<symbol id="i-filings" viewBox="0 0 24 24"><path d="m4 5 2-2m4 4 2-3m5 2 2-2M3 12l2-2m4 4 2-3m4 1 2-2m3 3 1-2M4 20l2-3m5 4 2-3m4 2 2-3"/></symbol>
+				<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5c-2.3-1.9-5.7-2.4-9-1.4v14c3.3-1 6.7-.5 9 1.4 2.3-1.9 5.7-2.4 9-1.4v-14c-3.3-1-6.7-.5-9 1.4Zm0 0v14"/></symbol>
+				<symbol id="i-sun" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="4"/>
+					<path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/>
+				</symbol>
+				<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.4A8.9 8.9 0 0 1 9.6 3.2a9 9 0 1 0 11.2 11.2Z"/></symbol>
+				<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 10A8.6 8.6 0 1 1 5 17M3.5 4.5V10H9"/></symbol>
+				<symbol id="i-view" viewBox="0 0 24 24">
+					<rect x="2.5" y="4.5" width="19" height="15" rx="2.7"/>
+					<path d="M5.5 12h2.8l2.2-4.2 3.1 8.5 2.2-4.3h2.7"/>
+				</symbol>
+				<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5"/></symbol>
+				<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+				<symbol id="i-controls" viewBox="0 0 24 24">
+					<path d="M3 7h8m5 0h5M3 17h3m5 0h10"/>
+					<circle cx="13.5" cy="7" r="2.5"/>
+					<circle cx="8.5" cy="17" r="2.5"/>
+				</symbol>
+				<symbol id="i-magnet" viewBox="0 0 24 24">
+					<g transform="rotate(-35 12 12)">
+						<rect x="3" y="8" width="18" height="8" rx="1.7"/>
+						<path d="M12 8v8"/>
+					</g>
+				</symbol>
+				<symbol id="i-globe" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="9"/>
+					<ellipse cx="12" cy="12" rx="4" ry="9"/>
+					<path d="M3 12h18"/>
+				</symbol>
+				<symbol id="i-compass" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="9"/>
+					<path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3Z"/>
+				</symbol>
+				<symbol id="i-target" viewBox="0 0 24 24">
+					<circle cx="12" cy="12" r="7.3"/>
+					<circle cx="12" cy="12" r="2.2"/>
+					<path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+				</symbol>
+				<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+				<symbol id="i-trace" viewBox="0 0 24 24">
+					<circle cx="4" cy="16" r="2"/>
+					<circle cx="20" cy="8" r="2"/>
+					<path d="M6 16c5 0 1-8 7-8h5"/>
+				</symbol>
+				<symbol id="i-pointer" viewBox="0 0 24 24"><path d="m5 3 14 10-7 .7-3.6 6.1L5 3Z"/></symbol>
+				<symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+			</defs>
+		</svg>
+
+		<header class="topbar">
+			<div class="topbar-inner">
+				<div class="brand"><img src="fieldwork.svg" width="35" height="35" alt=""/><span>Fieldwork</span></div>
+				<div class="top-actions">
+					<button id="guide-open" class="guide-button" type="button">
+						<svg class="icon"><use href="#i-book"/></svg><span>Field guide</span>
+					</button>
+					<span class="top-divider" aria-hidden="true"></span>
+					<div class="theme-switch" role="group" aria-label="Color theme">
+						<button id="light-theme" type="button" aria-label="Light theme" title="Light theme">
+							<svg class="icon"><use href="#i-sun"/></svg>
+						</button>
+						<button id="dark-theme" type="button" aria-label="Dark theme" title="Dark theme">
+							<svg class="icon"><use href="#i-moon"/></svg>
+						</button>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<main class="workspace">
+			<div class="page-intro">
+				<div>
+					<h1>Magnetic field simulator</h1>
+					<p>Explore the combined field of a bar magnet and Earth with a movable compass.</p>
+				</div>
+				<button id="reset" class="button secondary reset-button" type="button" title="Reset all settings to defaults">
+					<svg class="icon"><use href="#i-reset"/></svg>Reset
+				</button>
+			</div>
+
+			<div class="workbench">
+				<div class="instrument-column">
+					<section class="card view-card" id="view-card" aria-labelledby="view-heading">
+						<div class="card-head field-head">
+							<h2 id="view-heading">
+								<span class="section-icon"
+									><svg class="icon"><use href="#i-view"/></svg></span
+								>Field view
+							</h2>
+							<div class="mode-switch" role="group" aria-label="Field visualization">
+								<button id="mode-flux" type="button" aria-pressed="true">
+									<svg class="icon"><use href="#i-flux"/></svg>Flux lines
+								</button>
+								<button id="mode-filings" type="button" aria-pressed="false">
+									<svg class="icon"><use href="#i-filings"/></svg>Iron filings
+								</button>
+							</div>
+						</div>
+						<div class="field-plane" id="field-plane">
+							<canvas id="field-layer" aria-hidden="true"></canvas>
+							<canvas id="probe-layer" tabindex="0" aria-label="Magnetic field plane. Click or drag to place the compass, or use the arrow keys to move it. Hold Shift for larger steps." aria-describedby="plot-hint">The compass measurements and field controls are available below.</canvas>
+							<div class="plane-north" aria-label="North is up"><span class="north-glyph" aria-hidden="true"></span><span>N</span></div>
+							<button id="expand" type="button" class="expand-button" aria-label="Expand field view" title="Expand field view" aria-pressed="false">
+								<svg class="icon"><use id="expand-icon" href="#i-expand"/></svg>
+							</button>
+							<div class="scale-marker" aria-label="Field scale"><span id="scale-label">5 cm</span><i id="scale-bar"></i></div>
+							<div id="plot-hint" class="plot-hint">
+								<svg class="icon"><use href="#i-pointer"/></svg><span>Click or drag to place compass</span>
+							</div>
+						</div>
+						<ul class="legend" aria-label="Field legend">
+							<li id="legend-result"><span class="sample resultant"></span>Resultant field</li>
+							<li id="legend-earth"><span class="sample earth"></span>Earth's field</li>
+							<li id="legend-null"><span class="sample null-sample"></span>Null point</li>
+							<li id="legend-filings" hidden>
+								<svg class="icon legend-grains"><use href="#i-filings"/></svg>Iron filings
+							</li>
+							<li id="legend-trace" hidden><span class="sample trace-sample"></span>Compass trace</li>
+						</ul>
+					</section>
+
+					<section class="card probe-card" aria-labelledby="probe-heading">
+						<div class="card-head probe-head">
+							<h2 id="probe-heading">
+								<span class="section-icon"
+									><svg class="icon"><use href="#i-compass"/></svg></span
+								>Compass probe
+							</h2>
+							<label class="inline-toggle" for="show-compass"><span>Show compass</span><input class="switch" id="show-compass" type="checkbox" checked/></label>
+						</div>
+						<div class="measurements" id="measurements">
+							<div class="reading">
+								<span>Field strength</span>
+								<div><output id="field-strength" aria-label="Resultant field strength">&#x2014;</output><small>&#xB5;T</small></div>
+							</div>
+							<div class="reading">
+								<span>Bearing</span>
+								<div><output id="bearing" aria-label="Compass bearing">&#x2014;</output><small id="bearing-name"></small></div>
+							</div>
+							<div class="reading">
+								<span>Position <span class="coordinate-label">(x, y)</span></span>
+								<div><output id="position" aria-label="Compass coordinates">&#x2014;</output><small>cm</small></div>
+							</div>
+						</div>
+						<div class="probe-actions">
+							<label class="inline-toggle trace-toggle" for="trace"><input id="trace" class="switch" type="checkbox"/><span>Trace field line</span></label>
+							<button id="jump" type="button" class="button null-button">
+								<svg class="icon"><use href="#i-target"/></svg>Jump to nearest null
+							</button>
+						</div>
+						<p id="null-note" class="null-note" hidden></p>
+					</section>
+				</div>
+
+				<aside class="card settings-card" aria-labelledby="controls-heading">
+					<div class="card-head settings-head">
+						<h2 id="controls-heading">
+							<span class="section-icon"
+								><svg class="icon"><use href="#i-controls"/></svg></span
+							>Field controls
+						</h2>
+					</div>
+					<details class="control-group" id="display-group" open>
+						<summary>
+							<svg class="icon group-icon"><use href="#i-flux"/></svg>
+							<h3>Visualization</h3>
+							<svg class="icon chevron"><use href="#i-chevron"/></svg>
+						</summary>
+						<div class="group-body" id="flux-settings">
+							<div class="slider-field">
+								<div class="control-caption"><label for="line-density">Line density</label><output for="line-density" id="line-density-value" class="value-chip">32</output></div>
+								<input id="line-density" type="range" min="12" max="56" step="2" value="32"/>
+							</div>
+							<label class="switch-row" for="arrows"><span>Direction arrows</span><input id="arrows" class="switch" type="checkbox" checked/></label>
+							<label class="switch-row" for="earth-overlay"><span>Earth field overlay</span><input id="earth-overlay" class="switch" type="checkbox" checked/></label>
+						</div>
+						<div class="group-body" id="filing-settings" hidden>
+							<div class="slider-field">
+								<div class="control-caption"><label for="filing-density">Filing density</label><output for="filing-density" id="filing-density-value" class="value-chip">4,000</output></div>
+								<input id="filing-density" type="range" min="1000" max="9000" step="250" value="4000"/>
+							</div>
+							<div class="slider-field">
+								<div class="control-caption"><label for="grain-length">Grain length</label><output for="grain-length" id="grain-length-value" class="value-chip">4 mm</output></div>
+								<input id="grain-length" type="range" min="1" max="10" step="0.5" value="5.5"/>
+							</div>
+							<button id="sprinkle" class="button sprinkle-button" type="button">
+								<svg class="icon"><use href="#i-filings"/></svg>Sprinkle fresh filings
+							</button>
+						</div>
+					</details>
+					<details class="control-group" id="magnet-group" open>
+						<summary>
+							<svg class="icon group-icon"><use href="#i-magnet"/></svg>
+							<h3>Bar magnet</h3>
+							<svg class="icon chevron"><use href="#i-chevron"/></svg>
+						</summary>
+						<div class="group-body">
+							<div class="slider-field">
+								<div class="control-caption"><label for="magnet-strength">Strength</label><output for="magnet-strength" id="magnet-strength-value" class="value-chip">1.0&#xD7;</output></div>
+								<input id="magnet-strength" type="range" min="0.4" max="2" step="0.1" value="1"/>
+							</div>
+							<div class="slider-field">
+								<div class="control-caption"><label for="magnet-size">Length</label><output for="magnet-size" id="magnet-size-value" class="value-chip">14 cm</output></div>
+								<input id="magnet-size" type="range" min="8" max="20" step="0.5" value="14"/>
+							</div>
+							<div class="select-row">
+								<label for="north-direction">North pole</label>
+								<div class="select-wrap">
+									<select id="north-direction">
+										<option value="0">North &#xB7; 0&#xB0;</option>
+										<option value="45">Northeast &#xB7; 45&#xB0;</option>
+										<option value="90">East &#xB7; 90&#xB0;</option>
+										<option value="135">Southeast &#xB7; 135&#xB0;</option>
+										<option value="180">South &#xB7; 180&#xB0;</option>
+										<option value="225">Southwest &#xB7; 225&#xB0;</option>
+										<option value="270" selected>West &#xB7; 270&#xB0;</option>
+										<option value="315">Northwest &#xB7; 315&#xB0;</option>
+										<option value="custom">Custom angle</option></select
+									><svg class="icon"><use href="#i-chevron"/></svg>
+								</div>
+							</div>
+							<div id="custom-angle-field" class="slider-field" hidden>
+								<div class="control-caption"><label for="north-angle">Angle from north</label><output for="north-angle" id="north-angle-value" class="value-chip">270&#xB0;</output></div>
+								<input id="north-angle" type="range" min="0" max="359" step="1" value="270"/>
+							</div>
+						</div>
+					</details>
+					<details class="control-group" id="earth-group" open>
+						<summary>
+							<svg class="icon group-icon"><use href="#i-globe"/></svg>
+							<h3>Earth's field</h3>
+							<svg class="icon chevron"><use href="#i-chevron"/></svg>
+						</summary>
+						<div class="group-body">
+							<label class="switch-row" for="earth-enabled"><span>Enable Earth's field</span><input id="earth-enabled" class="switch" type="checkbox" checked/></label>
+							<div class="slider-field">
+								<div class="control-caption"><label for="earth-strength">Strength</label><output for="earth-strength" id="earth-strength-value" class="value-chip">25 &#xB5;T</output></div>
+								<input id="earth-strength" type="range" min="5" max="65" step="1" value="25"/>
+							</div>
+						</div>
+					</details>
+					<details class="control-group" id="compass-group">
+						<summary>
+							<svg class="icon group-icon"><use href="#i-compass"/></svg>
+							<h3>Compass</h3>
+							<svg class="icon chevron"><use href="#i-chevron"/></svg>
+						</summary>
+						<div class="group-body">
+							<div class="slider-field">
+								<div class="control-caption"><label for="compass-size">Compass diameter</label><output for="compass-size" id="compass-size-value" class="value-chip">5.5 cm</output></div>
+								<input id="compass-size" type="range" min="3" max="8" step="0.25" value="5.5"/>
+							</div>
+						</div>
+					</details>
+				</aside>
+			</div>
+		</main>
+
+		<dialog id="guide" aria-labelledby="guide-title">
+			<div class="guide-head">
+				<h2 id="guide-title">
+					<span class="section-icon"
+						><svg class="icon"><use href="#i-book"/></svg></span
+					>Field guide
+				</h2>
+				<button type="button" id="guide-close" class="icon-button" aria-label="Close field guide">
+					<svg class="icon"><use href="#i-cross"/></svg>
+				</button>
+			</div>
+			<div class="guide-content">
+				<h3>Read the field</h3>
+				<p>Blue lines follow the combined magnetic field. Outside the bar, the magnet's own field runs from its red north pole to its blue south pole. The dashed teal overlay shows Earth's uniform northward field on its own.</p>
+				<h3>Move the compass</h3>
+				<p>Click or drag anywhere on the field plane. The red needle points along the local resultant field. Bearing is measured clockwise from north, and positions are in centimetres east and north of the magnet's centre.</p>
+				<p>With the field plane focused, use the arrow keys to move 0.25 cm. Hold Shift to move 1 cm.</p>
+				<h3>Find a magnetic null</h3>
+				<p>At an amber target, the two fields cancel. The compass has no preferred bearing there. Jump to the closest null from either visualization, or enable tracing to follow the field line through the probe.</p>
+				<h3>About the model</h3>
+				<p>This is a two-dimensional model of a uniformly magnetized rectangular bar in a uniform external field. Readings are in microteslas (&#xB5;T). Iron filings are oriented samples of the same field.</p>
+			</div>
+		</dialog>
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	</body>
+</html>
