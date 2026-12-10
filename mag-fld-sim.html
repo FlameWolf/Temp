@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="theme-color" content="#f8f9fa"/>
+		<title>Magnetic Field Simulator</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--paper: #f8f9fb;
+				--surface: #fff;
+				--text: #1d222a;
+				--secondary: #535c68;
+				--muted: #69717d;
+				--edge: #e1e5ea;
+				--chip: #f2f4f6;
+				--hover: #f3f5f7;
+				--track: #e3e7eb;
+				--off: #c8ced6;
+				--accent: #ec602b;
+				--accent-text: #bd4317;
+				--tint: #fff3eb;
+				--dots: #d9dee4;
+				--flux: #556375;
+				--arrow: #384556;
+				--earth: #109d96;
+				--halo: #f8f9fb;
+				--trace: #eb5922;
+				--shadow: 0 2px 5px #1d31400a, 0 4px 16px #1d31400a;
+				--active: #242930;
+				--selected: #fff;
+			}
+			:root[data-theme="dark"] {
+				color-scheme: dark;
+				--paper: #141a22;
+				--surface: #1e252f;
+				--text: #f1f4f8;
+				--secondary: #cdd5de;
+				--muted: #adb7c2;
+				--edge: #353e49;
+				--chip: #2c3642;
+				--hover: #303a46;
+				--track: #414b5a;
+				--off: #535e6e;
+				--accent: #ff7b48;
+				--accent-text: #ff996a;
+				--tint: #402b24;
+				--dots: #313b46;
+				--flux: #9fafc1;
+				--arrow: #c7d4e4;
+				--earth: #41d7c5;
+				--halo: #141a22;
+				--trace: #ff8a43;
+				--shadow: 0 2px 8px #0002;
+				--active: #e9eef6;
+				--selected: #191d24;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+			}
+			body {
+				font-family:
+					Inter,
+					-apple-system,
+					BlinkMacSystemFont,
+					"Segoe UI",
+					Arial,
+					sans-serif;
+				color: var(--text);
+				background: var(--paper);
+				font-size: 16px;
+				-webkit-font-smoothing: antialiased;
+			}
+			button,
+			input {
+				font: inherit;
+				color: inherit;
+				cursor: pointer;
+				touch-action: manipulation;
+			}
+			button {
+				background: transparent;
+				border: 0;
+				padding: 0;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				border-radius: 8px;
+				white-space: nowrap;
+				font-weight: 550;
+				font-size: 14px;
+			}
+			button:hover {
+				background: var(--hover);
+			}
+			button:active:not(:disabled) {
+				transform: translateY(1px);
+			}
+			button:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+			:focus-visible {
+				outline: 3px solid var(--accent);
+				outline-offset: 3px;
+			}
+			[hidden] {
+				display: none !important;
+			}
+			svg {
+				width: 19px;
+				height: 19px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 1.75;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+				flex-shrink: 0;
+				vertical-align: middle;
+			}
+			header,
+			.row,
+			.tools,
+			.modes,
+			.toolbar,
+			.group-title,
+			.legend,
+			.readout,
+			.zoom,
+			.line,
+			.side-head {
+				display: flex;
+				align-items: center;
+			}
+			header {
+				height: 70px;
+				background: var(--surface);
+				border-bottom: 1px solid var(--edge);
+				padding: 0 26px;
+				justify-content: space-between;
+				gap: 8px;
+			}
+			.brand {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+			.brand svg {
+				width: 38px;
+				height: 38px;
+				color: var(--accent);
+			}
+			h1 {
+				font-size: 21px;
+				font-weight: 660;
+				letter-spacing: -0.75px;
+				margin: 0;
+			}
+			.tools {
+				gap: 7px;
+			}
+			.tools button {
+				height: 36px;
+				min-width: 36px;
+			}
+			.tools .reset {
+				border: 1px solid var(--edge);
+				padding: 0 14px;
+				gap: 7px;
+				margin-right: 8px;
+				box-shadow: 0 1px 2px #00000007;
+			}
+			.tools .reset svg {
+				width: 16px;
+				height: 16px;
+			}
+			.tools .divider {
+				height: 22px;
+				width: 1px;
+				background: var(--edge);
+				margin: 0 5px 0 0;
+			}
+			main {
+				height: calc(100dvh - 70px);
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) clamp(310px, 25vw, 366px);
+			}
+			#stage {
+				position: relative;
+				isolation: isolate;
+				overflow: hidden;
+				background: var(--paper);
+				user-select: none;
+				min-width: 0;
+			}
+			#stage::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: radial-gradient(circle, var(--dots) 0.9px, transparent 1px) center center / 22px 22px;
+			}
+			canvas {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				display: block;
+				touch-action: none;
+			}
+			#field {
+				pointer-events: none;
+			}
+			#overlay {
+				cursor: crosshair;
+				outline-offset: -4px;
+			}
+			.toolbar {
+				position: absolute;
+				top: 22px;
+				left: 24px;
+				right: 24px;
+				justify-content: space-between;
+				pointer-events: none;
+			}
+			.floating {
+				background: var(--surface);
+				border: 1px solid var(--edge);
+				border-radius: 11px;
+				box-shadow: var(--shadow);
+				pointer-events: auto;
+			}
+			.modes {
+				padding: 4px;
+				gap: 2px;
+			}
+			.modes button {
+				height: 36px;
+				color: var(--secondary);
+				padding: 0 15px;
+				gap: 8px;
+				border-radius: 7px;
+			}
+			.modes button[aria-pressed="true"] {
+				color: var(--selected);
+				background: var(--active);
+			}
+			#expand {
+				width: 40px;
+				height: 40px;
+			}
+			#expand:hover,
+			.zoom button:hover {
+				background: var(--hover);
+			}
+			body.expanded main {
+				grid-template-columns: 1fr;
+			}
+			body.expanded aside {
+				display: none;
+			}
+			.legend {
+				position: absolute;
+				left: 25px;
+				bottom: 24px;
+				gap: 20px;
+				color: var(--secondary);
+				font-size: 13px;
+				font-weight: 500;
+				pointer-events: none;
+				background: var(--paper);
+				border-radius: 5px;
+				padding: 5px 7px;
+				box-shadow: 0 0 13px 10px var(--paper);
+			}
+			.legend span {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+			}
+			.legend svg {
+				width: 24px;
+				height: 16px;
+			}
+			.legend .null {
+				width: 16px;
+			}
+			.zoom {
+				position: absolute;
+				right: 24px;
+				bottom: 20px;
+				padding: 2px;
+				border-radius: 9px;
+			}
+			.zoom button {
+				width: 33px;
+				height: 33px;
+			}
+			.zoom svg {
+				width: 16px;
+				height: 16px;
+			}
+			.zoom #zoomReset {
+				width: 52px;
+				font-size: 13px;
+				font-weight: 550;
+				font-variant-numeric: tabular-nums;
+			}
+			#probeTag {
+				position: absolute;
+				pointer-events: none;
+				background: var(--surface);
+				font-size: 13px;
+				line-height: 1.1;
+				padding: 7px 10px;
+				border-radius: 7px;
+				white-space: nowrap;
+				transform: translate(-50%, 0);
+				font-weight: 600;
+				display: flex;
+				gap: 7px;
+				align-items: center;
+				letter-spacing: -0.1px;
+				font-variant-numeric: tabular-nums;
+			}
+			#probeTag b {
+				font-weight: 500;
+				color: var(--muted);
+				border-left: 1px solid var(--edge);
+				padding-left: 7px;
+			}
+			#probeTag.zero {
+				color: var(--accent-text);
+				border-color: var(--accent);
+			}
+			aside {
+				background: var(--surface);
+				border-left: 1px solid var(--edge);
+				overflow: auto;
+				scrollbar-width: thin;
+				scrollbar-color: var(--off) transparent;
+				--pad: clamp(21px, 2vw, 30px);
+				padding: 0 var(--pad);
+			}
+			section {
+				border-bottom: 1px solid var(--edge);
+				padding: 23px 0;
+				display: flex;
+				flex-direction: column;
+				gap: 17px;
+			}
+			section:last-child {
+				border: 0;
+				padding-bottom: 28px;
+			}
+			.group-title {
+				gap: 10px;
+				min-height: 23px;
+			}
+			h2 {
+				font-size: 16px;
+				letter-spacing: -0.3px;
+				font-weight: 650;
+				margin: 0;
+			}
+			.group-title > svg {
+				width: 19px;
+				height: 19px;
+			}
+			.group-title .switch {
+				margin-left: auto;
+			}
+			.row,
+			.line {
+				justify-content: space-between;
+				font-size: 14px;
+				color: var(--secondary);
+				line-height: 1.35;
+				gap: 8px;
+			}
+			.row {
+				cursor: pointer;
+				min-height: 21px;
+			}
+			.range {
+				display: block;
+			}
+			.range .line {
+				margin-bottom: 6px;
+			}
+			output {
+				font-size: 13px;
+				line-height: 22px;
+				background: var(--chip);
+				padding: 0 8px;
+				border-radius: 5px;
+				color: var(--text);
+				font-weight: 550;
+				font-variant-numeric: tabular-nums;
+			}
+			input[type="range"] {
+				width: 100%;
+				appearance: none;
+				display: block;
+				height: 16px;
+				background: transparent;
+				margin: 0;
+				--fill: 50%;
+				padding: 0;
+			}
+			input[type="range"]::-webkit-slider-runnable-track {
+				height: 4px;
+				border-radius: 12px;
+				background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
+			}
+			input[type="range"]::-moz-range-track {
+				height: 4px;
+				border-radius: 12px;
+				background: linear-gradient(to right, var(--accent) var(--fill), var(--track) var(--fill));
+			}
+			input[type="range"]::-webkit-slider-thumb {
+				appearance: none;
+				background: #fff;
+				border: 2.5px solid var(--accent);
+				width: 15px;
+				height: 15px;
+				border-radius: 50%;
+				margin-top: -5.5px;
+				box-shadow: 0 1px 3px #0002;
+			}
+			input[type="range"]::-moz-range-thumb {
+				background: #fff;
+				border: 2.5px solid var(--accent);
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+			}
+			input[type="range"]:hover {
+				filter: saturate(1.3);
+			}
+			.switch {
+				position: relative;
+				margin: 0;
+				width: 34px;
+				height: 20px;
+				display: block;
+				flex: none;
+				border: none;
+				appearance: none;
+				border-radius: 15px;
+				background: var(--off);
+				transition: background 0.15s;
+			}
+			.switch:checked {
+				background: var(--accent);
+			}
+			.switch:before {
+				content: "";
+				position: absolute;
+				width: 14px;
+				height: 14px;
+				left: 3px;
+				top: 3px;
+				border-radius: 50%;
+				background: white;
+				box-shadow: 0 1px 3px #0002;
+				transition: transform 0.15s;
+			}
+			.switch:checked:before {
+				transform: translateX(14px);
+			}
+			.range:has(:disabled),
+			.row:has(:disabled) {
+				opacity: 0.48;
+				cursor: default;
+			}
+			input:disabled {
+				cursor: default;
+			}
+			.wide {
+				width: 100%;
+				height: 38px;
+				border: 1px solid var(--edge);
+				font-size: 14px;
+				box-shadow: 0 1px 2px #00000008;
+				gap: 8px;
+			}
+			.wide svg {
+				width: 17px;
+				height: 17px;
+			}
+			.wide.primary {
+				border-color: var(--accent);
+				color: var(--accent-text);
+				background: var(--tint);
+			}
+			.wide.primary:hover {
+				filter: saturate(1.4);
+			}
+			#angles {
+				display: flex;
+				gap: 5px;
+			}
+			#angles button {
+				border: 1px solid var(--edge);
+				height: 32px;
+				flex: 1;
+				font-size: 13px;
+				font-weight: 500;
+				color: var(--secondary);
+				border-radius: 6px;
+			}
+			#angles button[aria-pressed="true"] {
+				border-color: var(--accent);
+				color: var(--accent-text);
+				background: var(--tint);
+			}
+			.dir {
+				display: flex;
+				flex-direction: column;
+				gap: 9px;
+			}
+			#angles svg {
+				width: 17px;
+				height: 17px;
+				stroke-width: 2;
+			}
+			#northValue {
+				color: var(--muted);
+				font-size: 13px;
+			}
+			dialog {
+				background: var(--surface);
+				color: var(--text);
+				width: min(440px, 92vw);
+				border: 1px solid var(--edge);
+				border-radius: 16px;
+				padding: 25px;
+				box-shadow: 0 12px 80px #0002;
+			}
+			dialog::backdrop {
+				background: #19233355;
+				backdrop-filter: blur(3px);
+			}
+			dialog h2 {
+				font-size: 20px;
+			}
+			dialog p {
+				color: var(--secondary);
+				line-height: 1.55;
+				font-size: 15px;
+				margin: 17px 0 0;
+			}
+			dialog strong {
+				color: var(--text);
+			}
+			dialog .line button {
+				height: 30px;
+				width: 30px;
+			}
+			#note {
+				position: absolute;
+				left: 50%;
+				bottom: 78px;
+				transform: translateX(-50%);
+				font-size: 14px;
+				padding: 10px 14px;
+				pointer-events: none;
+				text-align: center;
+				max-width: 85%;
+				width: max-content;
+			}
+			@media (min-height: 930px) and (min-width: 801px) {
+				section {
+					padding: 27px 0;
+					gap: 20px;
+				}
+			}
+			@media (max-height: 850px) and (min-width: 801px) {
+				section {
+					padding: 17px 0;
+					gap: 13px;
+				}
+				.range .line {
+					margin-bottom: 3px;
+				}
+				header {
+					height: 62px;
+				}
+				main {
+					height: calc(100dvh - 62px);
+				}
+			}
+			@media (max-height: 740px) and (min-width: 801px) {
+				section {
+					padding: 13px 0;
+					gap: 10px;
+				}
+				.dir {
+					gap: 6px;
+				}
+			}
+			@media (max-width: 990px) {
+				.toolbar {
+					left: 16px;
+					right: 16px;
+					top: 15px;
+				}
+				.legend {
+					left: 12px;
+					gap: 11px;
+					bottom: 17px;
+				}
+				.zoom {
+					right: 14px;
+					bottom: 14px;
+				}
+				.modes button {
+					padding: 0 12px;
+				}
+				.legend span {
+					gap: 4px;
+				}
+			}
+			@media (max-width: 800px) {
+				header {
+					height: 57px;
+					padding: 0 15px;
+				}
+				.brand {
+					gap: 8px;
+				}
+				.brand svg {
+					height: 30px;
+					width: 30px;
+				}
+				h1 {
+					font-size: 18px;
+					letter-spacing: -0.65px;
+				}
+				main {
+					display: flex;
+					flex-direction: column;
+					height: calc(100dvh - 57px);
+				}
+				#stage {
+					flex: none;
+					height: 56%;
+					min-height: 285px;
+				}
+				aside {
+					border-left: 0;
+					border-top: 1px solid var(--edge);
+					flex: 1;
+					display: grid;
+					grid-template-columns: 1fr 1fr;
+					gap: 0 30px;
+					align-content: start;
+					--pad: 22px;
+				}
+				body.expanded #stage {
+					height: 100%;
+				}
+				section {
+					padding: 18px 0;
+					gap: 14px;
+				}
+				.modes button {
+					height: 31px;
+					font-size: 13px;
+				}
+				.modes {
+					padding: 3px;
+				}
+				.tools {
+					gap: 3px;
+				}
+				.tools .reset {
+					padding: 0 9px;
+					margin-right: 3px;
+				}
+				#expand {
+					width: 36px;
+					height: 36px;
+				}
+				.zoom button {
+					height: 29px;
+					width: 29px;
+				}
+				.zoom {
+					bottom: 12px;
+				}
+				.legend {
+					font-size: 12px;
+					bottom: 15px;
+				}
+			}
+			@media (max-width: 580px) {
+				.tools .divider,
+				.reset span {
+					display: none;
+				}
+				.tools .reset {
+					padding: 0;
+					background: transparent;
+					border: 0;
+					box-shadow: none;
+					margin: 0;
+				}
+				.tools button {
+					min-width: 30px;
+				}
+				.tools {
+					gap: 1px;
+				}
+				h1 {
+					font-size: clamp(15px, 4.35vw, 18px);
+				}
+				header {
+					padding: 0 10px;
+				}
+				.brand {
+					gap: 5px;
+				}
+				aside {
+					display: block;
+					--pad: 20px;
+				}
+				#stage {
+					height: 54%;
+				}
+				.toolbar {
+					left: 12px;
+					right: 12px;
+					top: 12px;
+				}
+				.legend {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: 3px;
+					left: 10px;
+					bottom: 9px;
+					padding: 3px;
+				}
+				.legend svg {
+					width: 19px;
+					height: 13px;
+				}
+				.legend .null {
+					width: 19px;
+					height: 13px;
+				}
+				.modes button {
+					padding: 0 10px;
+					gap: 5px;
+				}
+				.modes svg {
+					width: 16px;
+				}
+				#probeTag {
+					font-size: 12px;
+					padding: 5px 6px;
+					gap: 5px;
+				}
+				.zoom #zoomReset {
+					width: 45px;
+					font-size: 12px;
+				}
+			}
+			@media (max-height: 540px) and (orientation: landscape) {
+				main {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) 275px;
+				}
+				aside {
+					display: block;
+					border-left: 1px solid var(--edge);
+				}
+				#stage {
+					height: 100%;
+					min-height: 0;
+				}
+				.legend {
+					display: none;
+				}
+				.modes button {
+					padding: 0 8px;
+				}
+				.toolbar {
+					top: 9px;
+				}
+			}
+		</style>
+		<script>
+			try {
+				document.documentElement.dataset.theme = localStorage.getItem("magnetic-theme") || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<header>
+			<div class="brand">
+				<svg viewBox="0 0 40 40" aria-hidden="true" stroke-width="2.5">
+					<g transform="rotate(-37 20 20)">
+						<ellipse cx="20" cy="20" rx="19" ry="10.6"/>
+						<ellipse cx="20" cy="20" rx="19" ry="16.2"/>
+						<ellipse cx="20" cy="20" rx="18.8" ry="4.4"/>
+					</g>
+				</svg>
+				<h1>Magnetic Field Simulator</h1>
+			</div>
+			<div class="tools">
+				<button class="reset" id="reset" title="Reset all settings" aria-label="Reset all settings"><i data-icon="reset"></i><span>Reset</span></button>
+				<div class="divider"></div>
+				<button id="theme" title="Toggle light or dark mode" aria-label="Toggle light or dark mode"></button>
+				<button id="help" title="How to use the simulator" aria-label="How to use the simulator"><i data-icon="help"></i></button>
+			</div>
+		</header>
+		<main>
+			<div id="stage">
+				<canvas id="field" aria-hidden="true"></canvas>
+				<canvas id="overlay" tabindex="0" aria-label="Magnetic field. Click or drag to move the compass. Use arrow keys for fine movement. Drag either pole to rotate the magnet."></canvas>
+				<div class="toolbar">
+					<div class="modes floating" role="group" aria-label="Display mode">
+						<button id="flux" aria-pressed="true"><i data-icon="flux"></i>Flux lines</button>
+						<button id="iron" aria-pressed="false"><i data-icon="grains"></i>Iron filings</button>
+					</div>
+					<button id="expand" class="floating" aria-label="Expand field" title="Expand field"><i data-icon="expand"></i></button>
+				</div>
+				<div class="legend">
+					<span id="fieldKey">
+						<svg viewBox="0 0 26 16" style="color: var(--arrow)">
+							<path d="M1 8h24" stroke-width="1.4"/>
+							<path d="m11 5 6 3-6 3z" fill="currentColor" stroke-width="1"/>
+						</svg>
+						<span>Resultant field</span>
+					</span>
+					<span id="earthKey">
+						<svg viewBox="0 0 26 16" style="color: var(--earth)"><path d="M1 8h24" stroke-dasharray="4 4"/></svg>
+						<span>Earth's field</span>
+					</span>
+					<span id="nullKey">
+						<svg class="null" viewBox="0 0 18 18" style="color: var(--accent)">
+							<circle cx="9" cy="9" r="7"/>
+							<circle cx="9" cy="9" r="2" fill="currentColor" stroke="none"/>
+						</svg>
+						<span>Null point</span>
+					</span>
+					<span id="traceKey" hidden>
+						<svg viewBox="0 0 26 16" style="color: var(--trace)">
+							<path d="M1 8h24" stroke-width="2.6"/>
+						</svg>
+						<span>Trace</span>
+					</span>
+				</div>
+				<div id="probeTag" class="floating"></div>
+				<div class="zoom floating">
+					<button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+					<button id="zoomReset" title="Reset zoom" aria-label="Reset zoom">100%</button>
+					<button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+				</div>
+				<div id="note" role="status" hidden class="floating"></div>
+			</div>
+			<aside aria-label="Simulation controls">
+				<section>
+					<div class="group-title">
+						<i data-icon="magnet"></i>
+						<h2>Bar magnet</h2>
+					</div>
+					<div data-slider="strength,Strength,20,100,5,%"></div>
+					<div data-slider="size,Size,50,150,5,%"></div>
+					<div class="dir">
+						<div class="line"><span>North pole direction</span><span id="northValue"></span></div>
+						<div id="angles" role="group" aria-label="North pole direction"></div>
+					</div>
+				</section>
+				<section>
+					<div class="group-title">
+						<i data-icon="earth"></i>
+						<h2>Earth's field</h2>
+						<input class="switch" type="checkbox" id="earth" aria-label="Enable Earth's magnetic field"/>
+					</div>
+					<div data-slider="earthStrength,Strength,10,80,1, &#xB5;T"></div>
+					<label class="row" id="earthRow">Show Earth's field lines<input type="checkbox" class="switch" id="earthLines"/></label>
+				</section>
+				<section>
+					<div class="group-title">
+						<i data-icon="compass"></i>
+						<h2>Compass</h2>
+						<input class="switch" type="checkbox" id="compass" aria-label="Show compass"/>
+					</div>
+					<div data-slider="compassSize,Size,50,150,5,%"></div>
+					<label class="row">Trace field line<input type="checkbox" class="switch" id="trace"/></label>
+					<button class="wide" id="jump"><i data-icon="target"></i>Jump to nearest null</button>
+				</section>
+				<section id="lineOptions">
+					<div class="group-title">
+						<i data-icon="flux"></i>
+						<h2>Flux lines</h2>
+					</div>
+					<div data-slider="density,Line density,10,100,5,%"></div>
+					<label class="row">Direction arrows<input type="checkbox" class="switch" id="arrows"/></label>
+				</section>
+				<section id="grainOptions" hidden>
+					<div class="group-title">
+						<i data-icon="grains"></i>
+						<h2>Iron filings</h2>
+					</div>
+					<div data-slider="grains,Grain density,10,100,5,%"></div>
+					<div data-slider="length,Grain length,2,14,1, px"></div>
+					<button class="wide primary" id="sprinkle"><i data-icon="sprinkle"></i>Sprinkle fresh filings</button>
+				</section>
+			</aside>
+		</main>
+		<dialog id="guide">
+			<div class="line">
+				<h2>Exploring the field</h2>
+				<button id="close" aria-label="Close guide"><i data-icon="close"></i></button>
+			</div>
+			<p><strong>Move the compass</strong> by dragging it or clicking the field. Use the arrow keys for small steps. The red tip follows the combined field. The readout shows its strength in microteslas and bearing clockwise from up.</p>
+			<p><strong>Rotate the magnet</strong> by dragging either pole. The four direction buttons snap its north pole to the left, up, right or down.</p>
+			<p><strong>Earth's field</strong> points up. Switch its dashed reference lines on or off without changing the combined field. Orange rings mark points where the fields cancel. The compass has no preferred direction there.</p>
+			<p><strong>Model.</strong> Two idealized poles approximate the bar magnet's external field. Values illustrate the model. Line spacing is adjusted for readability. Zoom out to find distant null points.</p>
+		</dialog>
+		<script>
+			"use strict";
+			const $ = id => document.getElementById(id);
+			const paths = {
+				reset: `<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>`,
+				moon: `<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>`,
+				sun: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`,
+				help: `<circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4.2 2.6c-1.2.6-1.3 1.1-1.3 2.2M12 17h.01"/>`,
+				flux: `<path d="M2 6c7-5 13 5 20 0M2 12c7-5 13 5 20 0M2 18c7-5 13 5 20 0"/>`,
+				grains: `<path stroke-width="2.2" d="m3 6 2-2m3 5 2-3m6-1 2-2m-4 9 2-3m3 6 2-3M3 15l2-3m3 7 2-3m5 5 2-2"/>`,
+				expand: `<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>`,
+				shrink: `<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>`,
+				magnet: `<g transform="rotate(43 12 12)"><path d="M4 3h5v10a3 3 0 0 0 6 0V3h5v10a8 8 0 0 1-16 0zM4 8h5m6 0h5"/></g>`,
+				earth: `<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>`,
+				compass: `<circle cx="12" cy="12" r="9.5"/><path d="m16.6 7.4-2.7 6.5-6.5 2.7 2.7-6.5z"/>`,
+				target: `<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>`,
+				minus: `<path d="M5 12h14"/>`,
+				plus: `<path d="M5 12h14M12 5v14"/>`,
+				close: `<path d="m6 6 12 12M6 18 18 6"/>`,
+				sprinkle: `<path d="m5 7 8-5 6 7-8 5zM4 13h.1M2 17h.1M7 18h.1M4 22h.1M11 21h.1M16 17h.1"/>`
+			};
+			const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24">${paths[name]}</svg>`;
+			document.querySelectorAll("[data-icon]").forEach(i => (i.outerHTML = icon(i.dataset.icon)));
+			document.querySelectorAll("[data-slider]").forEach(el => {
+				const [id, name, min, max, step, unit] = el.dataset.slider.split(",");
+				el.outerHTML = `<label class="range"><span class="line">${name}<output id="${id}Val" for="${id}"></output></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" data-unit="${unit}" aria-label="${`${el.closest("section").querySelector("h2").textContent} ${name}`}"></label>`;
+			});
+			const D = Math.PI / 180,
+				TAU = Math.PI * 2,
+				clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+			const labels = ["Up", "Right", "Down", "Left"];
+			for (const deg of [270, 0, 90, 180]) {
+				const btn = document.createElement("button");
+				btn.dataset.deg = deg;
+				btn.title = "North pole " + labels[deg / 90].toLowerCase();
+				btn.setAttribute("aria-label", btn.title);
+				btn.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${deg}deg)"><path d="M12 21V3m-7 7 7-7 7 7"/></svg>`;
+				btn.onclick = () => {
+					s.angle = deg;
+					update();
+				};
+				$("angles").append(btn);
+			}
+			const initial = () => ({ angle: 0, strength: 100, size: 75, earth: true, earthStrength: 25, earthLines: false, compass: true, compassSize: 75, trace: false, density: 60, arrows: true, grains: 60, length: 8, iron: false, zoom: 1, seed: 351, probe: null });
+			let s = initial(),
+				W,
+				H,
+				scale,
+				ratio,
+				colors,
+				geom,
+				nulls = [],
+				cached,
+				drawID = 0,
+				dirty = true,
+				noticeTimer;
+			const stage = $("stage"),
+				base = $("field"),
+				overlay = $("overlay"),
+				bg = base.getContext("2d"),
+				ctx = overlay.getContext("2d");
+			const preference = matchMedia("(prefers-color-scheme:dark)");
+			let customTheme;
+			try {
+				customTheme = localStorage.getItem("magnetic-theme");
+			} catch {}
+			function theme() {
+				let dark = (customTheme || (preference.matches ? "dark" : "light")) === "dark";
+				document.documentElement.dataset.theme = dark ? "dark" : "light";
+				$("theme").innerHTML = icon(dark ? "sun" : "moon");
+				$("theme").title = "Switch to " + (dark ? "light" : "dark") + " mode";
+				const css = getComputedStyle(document.documentElement);
+				colors = Object.fromEntries(["flux", "arrow", "earth", "trace", "halo", "accent", "paper"].map(k => [k, css.getPropertyValue("--" + k).trim()]));
+				document.querySelector("meta[name=theme-color]").content = colors.paper;
+				request(true);
+			}
+			$("theme").onclick = () => {
+				customTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+				try {
+					localStorage.setItem("magnetic-theme", customTheme);
+				} catch {}
+				theme();
+			};
+			preference.addEventListener("change", theme);
+			function note(msg) {
+				clearTimeout(noticeTimer);
+				$("note").textContent = msg;
+				$("note").hidden = false;
+				noticeTimer = setTimeout(() => ($("note").hidden = true), 2500);
+			}
+			function sync() {
+				document.querySelectorAll("input").forEach(input => {
+					if (input.type === "checkbox") input.checked = s[input.id];
+					else {
+						input.value = s[input.id];
+						$(input.id + "Val").value = input.value + input.dataset.unit;
+						input.style.setProperty("--fill", (100 * (input.value - input.min)) / (input.max - input.min) + "%");
+					}
+				});
+				$("earthStrength").disabled = $("earthLines").disabled = !s.earth;
+				$("jump").disabled = !s.earth;
+				$("jump").title = s.earth ? "Move to the closest point where the fields cancel" : "Enable Earth's field to create null points";
+				$("compassSize").disabled = $("trace").disabled = !s.compass;
+				$("northValue").textContent = labels[s.angle / 90] || s.angle + "\xB0";
+				for (const b of $("angles").children) b.setAttribute("aria-pressed", +b.dataset.deg === s.angle);
+				$("flux").setAttribute("aria-pressed", !s.iron);
+				$("iron").setAttribute("aria-pressed", s.iron);
+				$("lineOptions").hidden = $("earthRow").hidden = $("fieldKey").hidden = s.iron;
+				$("grainOptions").hidden = !s.iron;
+				$("nullKey").hidden = s.iron || !s.earth;
+				$("earthKey").hidden = s.iron || !s.earth || !s.earthLines;
+				$("traceKey").hidden = !s.compass || !s.trace;
+				$("zoomReset").textContent = Math.round(100 * s.zoom) + "%";
+				$("out").disabled = s.zoom <= 0.25;
+				$("in").disabled = s.zoom >= 2.5;
+				$("probeTag").hidden = !s.compass;
+			}
+			function update(full = true) {
+				sync();
+				request(full);
+			}
+			function request(full = false) {
+				dirty = dirty || full;
+				if (!drawID) drawID = requestAnimationFrame(render);
+			}
+			document.querySelectorAll("input").forEach(
+				el =>
+					(el.oninput = () => {
+						s[el.id] = el.type === "checkbox" ? el.checked : +el.value;
+						if (el.id === "compass" && s.compass) keepVisible();
+						update(!["trace", "compass", "compassSize"].includes(el.id));
+					})
+			);
+			$("help").onclick = () => $("guide").showModal();
+			$("close").onclick = () => $("guide").close();
+			$("guide").onclick = e => {
+				if (e.target === $("guide") && e.clientX < $("guide").getBoundingClientRect().left) $("guide").close();
+			};
+			$("flux").onclick = () => {
+				s.iron = false;
+				update();
+			};
+			$("iron").onclick = () => {
+				s.iron = true;
+				update();
+			};
+			$("sprinkle").onclick = () => {
+				s.seed = Math.floor(Math.random() * 2147483647);
+				request(true);
+				note("Fresh filings sprinkled");
+			};
+			function expand(on) {
+				document.body.classList.toggle("expanded", on);
+				$("expand").innerHTML = icon(on ? "shrink" : "expand");
+				$("expand").title = on ? "Show controls" : "Expand field";
+				$("expand").setAttribute("aria-label", $("expand").title);
+			}
+			$("expand").onclick = () => expand(!document.body.classList.contains("expanded"));
+			document.addEventListener("keydown", e => {
+				if (e.key === "Escape" && !$("guide").open) expand(false);
+			});
+			$("reset").onclick = () => {
+				s = initial();
+				customTheme = null;
+				try {
+					localStorage.removeItem("magnetic-theme");
+				} catch {}
+				expand(false);
+				$("note").hidden = true;
+				document.querySelector("aside").scrollTop = 0;
+				theme();
+				resize();
+				update();
+			};
+			function setZoom(value) {
+				s.zoom = clamp(Math.round(value * 100) / 100, 0.25, 2.5);
+				scale = unitScale() * s.zoom;
+				keepVisible();
+				update();
+			}
+			$("in").onclick = () => setZoom(s.zoom + 0.15);
+			$("out").onclick = () => setZoom(s.zoom - 0.15);
+			$("zoomReset").onclick = () => setZoom(1);
+			const unitScale = () => Math.min(W / 930, H / 730);
+			function keepVisible() {
+				if (!s.probe) return;
+				const x = (W / 2 - 10) / scale,
+					y = (H / 2 - 10) / scale;
+				s.probe = [clamp(s.probe[0], -x, x), clamp(s.probe[1], -y, y)];
+			}
+			function resize() {
+				W = stage.clientWidth;
+				H = stage.clientHeight;
+				ratio = Math.min(devicePixelRatio || 1, 3);
+				for (let c of [base, overlay]) {
+					c.width = Math.round(W * ratio);
+					c.height = Math.round(H * ratio);
+				}
+				scale = unitScale() * s.zoom;
+				if (!s.probe) s.probe = [-Math.min(286, (W * 0.3) / scale), -Math.min(177, (H * 0.235) / scale)];
+				keepVisible();
+				request(true);
+			}
+			new ResizeObserver(resize).observe(stage);
+		</script>
+		<script>
+			// World coordinates are centered on the magnet. Positive y points down.
+			function configure() {
+				const u = Math.sin(s.angle * D),
+					v = -Math.cos(s.angle * D),
+					L = (128 * s.size) / 100,
+					h = (31 * s.size) / 100,
+					a = 0.865 * L;
+				geom = { u, v, L, h, a, px: a * u, py: a * v, q: (4800000 * s.strength) / 70, E: s.earth ? s.earthStrength : 0 };
+				const key = [s.angle, s.strength, s.size, geom.E].join("/");
+				if (cached !== key) {
+					cached = key;
+					nulls = findNulls();
+				}
+			}
+			function inside(x, y) {
+				const { u, v, L, h } = geom;
+				return Math.abs(x * u + y * v) < L && Math.abs(y * u - x * v) < h;
+			}
+			// The pole pair represents the external field. A uniform internal return
+			// field points south-to-north inside the schematic bar.
+			function B(x, y) {
+				const { px, py, q, E } = geom,
+					X = x - px,
+					Y = y - py,
+					U = x + px,
+					V = y + py;
+				const r = X * X + Y * Y,
+					t = U * U + V * V;
+				const p = q / Math.max(r * Math.sqrt(r), 1e-12),
+					m = q / Math.max(t * Math.sqrt(t), 1e-12);
+				return [p * X - m * U, p * Y - m * V - E];
+			}
+			function probeField(x, y) {
+				if (!inside(x, y)) return B(x, y);
+				const { u, v, a, q, E } = geom,
+					k = (2 * q) / (a * a);
+				return [k * u, k * v - E];
+			}
+			// Solve both components simultaneously, using the gradient of the
+			// pole field and a bounded Newton step. The second root is its reflection.
+			function findNulls() {
+				const { E, px, py, q, a } = geom;
+				if (!E) return [];
+				const R = Math.cbrt((2 * q * a) / E);
+				for (let n = 0; n < 32; n++) {
+					let x = R * Math.cos((n * Math.PI) / 16),
+						y = R * Math.sin((n * Math.PI) / 16);
+					for (let i = 0; i < 55; i++) {
+						const [bx, by] = B(x, y),
+							err = Math.hypot(bx, by);
+						if (err < 1e-8 && !inside(x, y))
+							return [
+								[x, y],
+								[-x, -y]
+							];
+						let xx = 0,
+							xy = 0,
+							yy = 0;
+						for (let sign of [1, -1]) {
+							const X = x - sign * px,
+								Y = y - sign * py,
+								r = X * X + Y * Y,
+								k = (q * sign) / Math.pow(r, 2.5);
+							xx += k * (r - 3 * X * X);
+							xy -= k * 3 * X * Y;
+							yy += k * (r - 3 * Y * Y);
+						}
+						const det = xx * yy - xy * xy;
+						if (!Number.isFinite(det) || Math.abs(det) < 1e-16) break;
+						const dx = (yy * bx - xy * by) / det,
+							dy = (xx * by - xy * bx) / det;
+						let step = Math.min(1, (R * 0.5) / Math.hypot(dx, dy));
+						while (step > 0.00005 && Math.hypot(...B(x - dx * step, y - dy * step)) >= err) step *= 0.5;
+						if (step <= 0.00005) break;
+						x -= dx * step;
+						y -= dy * step;
+					}
+				}
+				return [];
+			}
+			function unit(x, y) {
+				const [bx, by] = B(x, y),
+					l = Math.hypot(bx, by) || 1;
+				return [bx / l, by / l];
+			}
+			function integrate(x, y, sign) {
+				const points = [],
+					mx = W / 2 / scale + 6,
+					my = H / 2 / scale + 6;
+				const ds = clamp(3.4 / scale, 1.2, 7) * sign;
+				let oldX = 0,
+					oldY = 0;
+				for (let i = 0; i < 3200; i++) {
+					if (inside(x, y)) break;
+					let [dx, dy] = unit(x, y);
+					if (dx * oldX + dy * oldY < -0.1) break;
+					oldX = dx;
+					oldY = dy;
+					const [hx, hy] = unit(x + dx * ds * 0.5, y + dy * ds * 0.5);
+					x += hx * ds;
+					y += hy * ds;
+					points.push([x, y]);
+					if (Math.abs(x) > mx || Math.abs(y) > my) break;
+				}
+				return points;
+			}
+			function streamline(x, y) {
+				return integrate(x, y, -1)
+					.reverse()
+					.concat([[x, y]], integrate(x, y, 1));
+			}
+			function arrow(c, x, y, dx, dy, r) {
+				c.beginPath();
+				c.moveTo(x + dx * r * 0.65, y + dy * r * 0.65);
+				c.lineTo(x - dx * r * 0.54 - dy * r * 0.43, y - dy * r * 0.54 + dx * r * 0.43);
+				c.lineTo(x - dx * r * 0.37, y - dy * r * 0.37);
+				c.lineTo(x - dx * r * 0.54 + dy * r * 0.43, y - dy * r * 0.54 - dx * r * 0.43);
+				c.closePath();
+				c.fill();
+			}
+			function path(c, pts) {
+				c.beginPath();
+				c.moveTo(...pts[0]);
+				for (let j = 1; j < pts.length; j++) c.lineTo(...pts[j]);
+				c.stroke();
+			}
+			function drawFlux(c) {
+				const { u, v, L, h } = geom;
+				const halfW = W / (2 * scale),
+					halfH = H / (2 * scale);
+				const spacing = ((35 - s.density * 0.28) * Math.max(0.68, Math.min(1.25, unitScale()))) / scale;
+				const cell = spacing / 5;
+				const cols = Math.ceil((halfW * 2) / cell) + 8,
+					rows = Math.ceil((halfH * 2) / cell) + 8;
+				const map = new Uint8Array(cols * rows);
+				function index(x, y) {
+					return (Math.round((y + halfH) / cell) + 3) * cols + Math.round((x + halfW) / cell) + 3;
+				}
+				function mark(line) {
+					for (const [x, y] of line) {
+						const k = index(x, y);
+						for (let a = -5; a <= 5; a++)
+							for (let b = -5; b <= 5; b++) {
+								const j = k + a * cols + b,
+									r = 36 - a * a - b * b;
+								if (r > map[j]) map[j] = r;
+							}
+					}
+				}
+				const lines = [];
+				function seed(x, y, minGap = 1) {
+					if (Math.abs(x) > halfW || Math.abs(y) > halfH || inside(x, y) || map[index(x, y)] > 36 - 25 * minGap * minGap) return;
+					let line = streamline(x, y);
+					if (line.length < 5) return;
+					let crowded = 0,
+						open = 0;
+					for (const [a, b] of line) {
+						if (Math.hypot(a - geom.px, b - geom.py) < L * 0.58 || Math.hypot(a + geom.px, b + geom.py) < L * 0.58) continue;
+						if (map[index(a, b)] > 32) crowded++;
+						open++;
+					}
+					if (crowded > open * 0.36 || open < 2) return;
+					lines.push(line);
+					mark(line);
+				}
+				// Seed the central loops first, then the two pole fans and open field.
+				for (let d = h + spacing * 0.54; d <= Math.hypot(halfW, halfH); d += spacing) {
+					seed(-v * d, u * d, 0.75);
+					seed(v * d, -u * d, 0.75);
+				}
+				for (let r of [L * 1.5, L * 2.2, Math.min(halfW, halfH) * 0.89]) {
+					let count = Math.ceil(((Math.PI * r) / spacing) * 1.85);
+					for (let i = 0; i < count; i++) {
+						let a = (i * Math.PI) / count,
+							x = Math.cos(a) * r,
+							y = Math.sin(a) * r;
+						seed(x, y, 0.92);
+						seed(-x, -y, 0.92);
+					}
+				}
+				for (let i = 0; i < halfW * 2; i += spacing) {
+					seed(i - halfW, -halfH, 0.77);
+					seed(halfW - i, halfH, 0.77);
+				}
+				for (let i = 0; i < halfH * 2; i += spacing) {
+					seed(halfW, i - halfH, 0.86);
+					seed(-halfW, halfH - i, 0.86);
+				}
+				c.lineWidth = (W < 580 ? 1 : 1.15) / scale;
+				c.strokeStyle = colors.flux;
+				c.fillStyle = colors.arrow;
+				c.globalAlpha = 0.82;
+				for (let line of lines) path(c, line);
+				c.globalAlpha = 1;
+				if (!s.arrows) return;
+				const arrows = [],
+					r = (W < 580 ? 6.5 : 8) / scale;
+				for (let i = 0; i < lines.length; i++) {
+					const line = lines[i],
+						len = line.length;
+					const n = Math.max(1, Math.round((len * clamp(3.4 / scale, 1.2, 7) * scale) / 194));
+					for (let j = 0; j < n; j++) {
+						const p = Math.floor((len * (j + 0.5 + 0.18 * Math.sin(Math.floor(i / 2) * 5.7 + j * 1.2))) / n);
+						const [x, y] = line[p];
+						if (Math.abs(x) > halfW - 13 / scale || Math.abs(y) > halfH - 13 / scale) continue;
+						if (Math.abs(x * u + y * v) < L + r && Math.abs(y * u - x * v) < h + r) continue;
+						if (arrows.some(([a, b]) => (x - a) ** 2 + (y - b) ** 2 < (r * 3.8) ** 2)) continue;
+						arrows.push([x, y]);
+						arrow(c, x, y, ...unit(x, y), r);
+					}
+				}
+			}
+			function drawEarth(c) {
+				c.save();
+				c.strokeStyle = c.fillStyle = colors.earth;
+				c.globalAlpha = 0.72;
+				c.lineWidth = 1.25 / scale;
+				c.setLineDash([6 / scale, 6 / scale]);
+				const gap = Math.max(48, 78 * unitScale()) / scale,
+					my = H / scale / 2;
+				for (let i = 0; i * gap < W / scale / 2; i++) {
+					for (let f of [1, -1]) {
+						const x = f * (i + 0.5) * gap;
+						path(c, [
+							[x, -my],
+							[x, my]
+						]);
+						if (s.arrows) for (let y = -my + 98 / scale; y < my; y += 177 / scale) arrow(c, x, y, 0, -1, 7 / scale);
+					}
+				}
+				c.restore();
+			}
+			function drawFilings(c) {
+				let state = s.seed | 0;
+				function rnd() {
+					state = (Math.imul(state, 1664525) + 1013904223) | 0;
+					return (state >>> 0) / 4294967296;
+				}
+				const count = W * H * (0.003 + 0.00029 * s.grains);
+				c.strokeStyle = colors.arrow;
+				c.lineCap = "round";
+				const bins = Array.from({ length: 5 }, () => new Path2D());
+				for (let i = 0; i < count; i++) {
+					let x = ((rnd() - 0.5) * W) / scale,
+						y = ((rnd() - 0.5) * H) / scale;
+					let [a, b] = B(x, y),
+						mag = Math.hypot(a, b);
+					const angle = Math.atan2(b, a) + (rnd() - 0.5) * (0.16 + 1.15 / (1 + mag / 14));
+					const length = (s.length * (0.32 + 0.32 * rnd())) / scale;
+					let dx = Math.cos(angle) * length,
+						dy = Math.sin(angle) * length,
+						bin = bins[Math.floor(rnd() * 5)];
+					bin.moveTo(x - dx, y - dy);
+					bin.lineTo(x + dx, y + dy);
+				}
+				bins.forEach((b, i) => {
+					c.globalAlpha = 0.38 + 0.125 * i;
+					c.lineWidth = (0.7 + 0.14 * i) / scale;
+					c.stroke(b);
+				});
+				c.globalAlpha = 1;
+			}
+			function round(c, x, y, w, h, r) {
+				c.beginPath();
+				c.roundRect(x, y, w, h, r);
+			}
+			function circle(c, x, y, r) {
+				c.beginPath();
+				c.arc(x, y, r, 0, TAU);
+			}
+			function drawMagnet(c) {
+				const { L, h, u, v } = geom;
+				c.save();
+				c.rotate(Math.atan2(-v, -u));
+				const r = h * 0.17;
+				round(c, -L, -h, 2 * L, 2 * h, r);
+				c.shadowColor = "#0f172a36";
+				c.shadowBlur = 9 * ratio;
+				c.shadowOffsetY = 4 * ratio;
+				c.fillStyle = "#232c3d";
+				c.fill();
+				c.shadowColor = "transparent";
+				c.clip();
+				for (const north of [true, false]) {
+					const x = north ? -L : 0;
+					const palette = north ? ["#ff7269", "#f24d48", "#e83c38", "#cc302d"] : ["#629cfa", "#4186ef", "#3478e5", "#2665c7"];
+					const grad = c.createLinearGradient(0, -h, 0, h);
+					palette.forEach((color, i) => grad.addColorStop([0, 0.1, 0.85, 1][i], color));
+					c.fillStyle = grad;
+					c.fillRect(x, -h, L + 0.2, h * 2);
+				}
+				c.lineWidth = 2 / scale;
+				c.strokeStyle = "#18223125";
+				round(c, -L, -h, 2 * L, 2 * h, r);
+				c.stroke();
+				c.strokeStyle = "#ffffff42";
+				c.lineWidth = 1 / scale;
+				path(c, [
+					[-L + r, -h + 2],
+					[L - r, -h + 2]
+				]);
+				c.strokeStyle = "#0002";
+				path(c, [
+					[0, -h],
+					[0, h]
+				]);
+				c.fillStyle = "white";
+				c.font = "bold " + h * 0.88 + "px Arial";
+				c.textAlign = "center";
+				c.textBaseline = "middle";
+				for (let f of [-1, 1]) {
+					c.save();
+					c.translate(L * 0.735 * f, 1.2);
+					c.rotate(-Math.atan2(-v, -u));
+					c.fillText(f < 0 ? "N" : "S", 0, 0);
+					c.restore();
+				}
+				c.restore();
+			}
+			function drawNull(c, x, y) {
+				c.save();
+				c.translate(x, y);
+				c.scale(1 / scale, 1 / scale);
+				const r = W < 570 ? 6 : 7.5;
+				circle(c, 0, 0, r + 3);
+				c.fillStyle = colors.halo;
+				c.fill();
+				circle(c, 0, 0, r);
+				c.strokeStyle = colors.accent;
+				c.lineWidth = 2;
+				c.stroke();
+				circle(c, 0, 0, 2.35);
+				c.fillStyle = colors.accent;
+				c.fill();
+				c.restore();
+			}
+			function compassRadius() {
+				return (clamp(unitScale() * 52, 34, 62) * s.compassSize) / 100;
+			}
+			function drawProbe(c) {
+				const [x, y] = s.probe,
+					[bx, by] = probeField(x, y),
+					m = Math.hypot(bx, by),
+					zero = m < 0.0001;
+				const r = compassRadius(),
+					X = x * scale + W / 2,
+					Y = y * scale + H / 2;
+				const bearing = (Math.round(Math.atan2(bx, -by) / D) + 360) % 360;
+				c.save();
+				if (s.trace && !zero && !inside(x, y)) {
+					let line = streamline(x, y);
+					c.strokeStyle = colors.halo;
+					c.lineWidth = 5 / scale;
+					path(c, line);
+					c.strokeStyle = colors.trace;
+					c.lineWidth = 2.8 / scale;
+					path(c, line);
+				}
+				c.translate(x, y);
+				c.scale(r / scale / 50, r / scale / 50);
+				c.shadowBlur = 9 * ratio;
+				c.shadowOffsetY = 3 * ratio;
+				c.shadowColor = "#17233440";
+				circle(c, 0, 0, 50);
+				c.fillStyle = "#fff";
+				c.fill();
+				c.shadowColor = "transparent";
+				c.strokeStyle = zero ? colors.accent : "#444d57";
+				c.lineWidth = 1.5;
+				c.stroke();
+				circle(c, 0, 0, 46.5);
+				c.strokeStyle = "#bac0c7";
+				c.lineWidth = 0.9;
+				c.stroke();
+				for (let i = 0; i < 72; i++) {
+					c.save();
+					c.rotate((i * TAU) / 72);
+					c.strokeStyle = i % 3 ? "#98a2ae" : "#505865";
+					c.lineWidth = i % 3 ? 0.75 : 1.1;
+					path(c, [
+						[0, -45],
+						[0, i % 3 ? -42.5 : -39.5]
+					]);
+					c.restore();
+				}
+				c.textAlign = "center";
+				c.textBaseline = "middle";
+				c.font = "bold 11.5px Arial";
+				for (let [i, p] of ["N", "E", "S", "W"].entries()) {
+					c.fillStyle = i ? "#414b58" : "#e6443a";
+					c.fillText(p, 32 * Math.sin((i * Math.PI) / 2), -32 * Math.cos((i * Math.PI) / 2) + 0.7);
+				}
+				if (!zero) {
+					c.save();
+					c.rotate(Math.atan2(by, bx) + Math.PI / 2);
+					for (let i = 0; i < 2; i++) {
+						for (let f of [1, -1]) {
+							c.fillStyle = i ? (f === 1 ? "#303b49" : "#657181") : f === 1 ? "#db352d" : "#ff5a4e";
+							c.beginPath();
+							c.moveTo(0, -28);
+							c.lineTo(6.4 * f, 0);
+							c.lineTo(0, 3);
+							c.closePath();
+							c.fill();
+						}
+						c.rotate(Math.PI);
+					}
+					c.restore();
+					circle(c, 0, 0, 4.3);
+					c.fillStyle = "#fff";
+					c.fill();
+					c.lineWidth = 1.6;
+					c.strokeStyle = "#35404c";
+					c.stroke();
+					circle(c, 0, 0, 1.6);
+					c.fillStyle = "#35404c";
+					c.fill();
+				} else {
+					circle(c, 0, 0, 10);
+					c.lineWidth = 2.5;
+					c.strokeStyle = colors.accent;
+					c.stroke();
+					circle(c, 0, 0, 3.5);
+					c.fillStyle = colors.accent;
+					c.fill();
+				}
+				c.restore();
+				const tag = $("probeTag");
+				tag.classList.toggle("zero", zero);
+				const value = m < 0.05 ? "&lt;0.1" : m.toFixed(1);
+				tag.innerHTML = zero ? "Null point <b>0 \xB5T</b>" : value + " \xB5T <b>" + bearing + "\xB0</b>";
+				const w = tag.offsetWidth;
+				tag.style.left = clamp(X, w / 2 + 6, W - w / 2 - 6) + "px";
+				tag.style.top = (Y + r + 41 > H ? Y - r - 37 : Y + r + 9) + "px";
+			}
+			function prepare(c) {
+				c.setTransform(1, 0, 0, 1, 0, 0);
+				c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+				c.setTransform(scale * ratio, 0, 0, scale * ratio, (W * ratio) / 2, (H * ratio) / 2);
+				c.lineCap = "round";
+				c.lineJoin = "round";
+			}
+			function render() {
+				drawID = 0;
+				if (!W || !H) return;
+				configure();
+				if (dirty) {
+					prepare(bg);
+					if (s.iron) drawFilings(bg);
+					else {
+						if (s.earth && s.earthLines) drawEarth(bg);
+						drawFlux(bg);
+						for (let p of nulls) drawNull(bg, ...p);
+					}
+					drawMagnet(bg);
+					dirty = false;
+				}
+				prepare(ctx);
+				if (s.compass) drawProbe(ctx);
+			}
+			function jump() {
+				configure();
+				if (!nulls.length) {
+					note("No null points in this field");
+					return;
+				}
+				let [x, y] = s.probe;
+				const distance = p => (p[0] - x) ** 2 + (p[1] - y) ** 2;
+				const target = distance(nulls[0]) <= distance(nulls[1]) ? nulls[0] : nulls[1];
+				const fit = Math.min((W / 2 - compassRadius() - 10) / Math.abs(target[0]), (H / 2 - compassRadius() - 12) / Math.abs(target[1])) / unitScale();
+				if (fit < s.zoom) setZoom(Math.max(0.25, Math.floor(fit * 100) / 100));
+				s.probe = target.slice();
+				s.compass = true;
+				update(false);
+			}
+			$("jump").onclick = jump;
+			function position(e) {
+				const rect = overlay.getBoundingClientRect();
+				return [(e.clientX - rect.left - W / 2) / scale, (e.clientY - rect.top - H / 2) / scale];
+			}
+			function hitsCompass(x, y) {
+				return s.compass && Math.hypot(x - s.probe[0], y - s.probe[1]) * scale < compassRadius() + 4;
+			}
+			let drag = null;
+			function place(x, y, snap) {
+				s.probe = [clamp(x, -W / 2 / scale, W / 2 / scale), clamp(y, -H / 2 / scale, H / 2 / scale)];
+				if (snap) for (const p of nulls) if (Math.hypot(x - p[0], y - p[1]) * scale < 10) s.probe = p.slice();
+				request();
+			}
+			overlay.onpointerdown = e => {
+				if (e.button !== 0 || drag) return;
+				const [x, y] = position(e);
+				overlay.setPointerCapture(e.pointerId);
+				if (hitsCompass(x, y)) drag = { dx: x - s.probe[0], dy: y - s.probe[1] };
+				else if (inside(x, y) && Math.abs(x * geom.u + y * geom.v) > geom.L * 0.48) {
+					drag = { rotate: true, offset: s.angle - Math.atan2(x, -y) / D };
+				} else {
+					if (!s.compass) {
+						s.compass = true;
+						sync();
+					}
+					drag = { dx: 0, dy: 0 };
+					place(x, y, true);
+				}
+				drag.id = e.pointerId;
+				overlay.style.cursor = "grabbing";
+			};
+			overlay.onpointermove = e => {
+				const [x, y] = position(e);
+				if (!drag) {
+					overlay.style.cursor = hitsCompass(x, y) || (inside(x, y) && Math.abs(x * geom.u + y * geom.v) > geom.L * 0.48) ? "grab" : "crosshair";
+					return;
+				}
+				if (drag.id !== e.pointerId) return;
+				if (drag.rotate) {
+					s.angle = (Math.round(Math.atan2(x, -y) / D + drag.offset) + 720) % 360;
+					update();
+				} else place(x - drag.dx, y - drag.dy, true);
+			};
+			overlay.onlostpointercapture = () => {
+				drag = null;
+				overlay.style.cursor = "crosshair";
+			};
+			overlay.onkeydown = e => {
+				const dirs = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
+				if (!dirs[e.key]) return;
+				e.preventDefault();
+				s.compass = true;
+				sync();
+				let [a, b] = dirs[e.key],
+					step = (e.shiftKey ? 12 : 2) / scale;
+				place(s.probe[0] + a * step, s.probe[1] + b * step, false);
+			};
+			theme();
+			resize();
+			update();
+		</script>
+	</body>
+</html>
