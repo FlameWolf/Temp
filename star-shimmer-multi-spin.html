@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>Document</title>
+		<style type="text/css">
+			:root {
+				--outline-colour: goldenrod;
+				--outline-filter: drop-shadow(1pt 0 0 var(--outline-colour)) drop-shadow(-1pt 0 0 var(--outline-colour)) drop-shadow(0 1pt 0 var(--outline-colour)) drop-shadow(0 -1pt 0 var(--outline-colour));
+				--shimmer-loop: random(auto, 1s, 2s) ease-in-out infinite;
+				--spin-loop: random(auto, 4s, 8s) ease-in-out infinite;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				position: relative;
+				height: 100vh;
+				height: 100dvh;
+				overflow: hidden;
+				background-color: color-mix(in srgb, black 87.5%, darkgrey);
+				color: lightgrey;
+				font-family: sans-serif;
+				padding: 0;
+				margin: 0;
+			}
+			.shimmer-wrapper {
+				position: absolute;
+				top: 0;
+				left: 0;
+				animation: shimmer var(--shimmer-loop);
+			}
+			.star {
+				width: 2rem;
+				aspect-ratio: 1;
+				clip-path: polygon(50% 0, calc(50% * (1 + sin(0.4turn))) calc(50% * (1 - cos(0.4turn))), calc(50% * (1 - sin(0.2turn))) calc(50% * (1 - cos(0.2turn))), calc(50% * (1 + sin(0.2turn))) calc(50% * (1 - cos(0.2turn))), calc(50% * (1 - sin(0.4turn))) calc(50% * (1 - cos(0.4turn))));
+				animation:
+					chroma var(--shimmer-loop),
+					spin var(--spin-loop);
+			}
+			@keyframes chroma {
+				0%,
+				100% {
+					background: gold;
+				}
+				50% {
+					background: color-mix(in srgb, gold 75%, white);
+				}
+			}
+			@keyframes shimmer {
+				0%,
+				100% {
+					filter: drop-shadow(0 0 1rem orange);
+				}
+				50% {
+					filter: drop-shadow(0 0 2rem darkred) var(--outline-filter);
+				}
+			}
+			@keyframes spin {
+				0% {
+					transform: rotate(0);
+				}
+				50% {
+					transform: rotate(random(auto, -1turn, 1turn, 2turn));
+				}
+				100% {
+					transform: rotate(random(auto, -2turn, 2turn, 4turn));
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<script>
+			function randomAxis() {
+				return {
+					from: Math.random(),
+					to: Math.random(),
+					progress: Math.random(),
+					speed: 4 + Math.random() * 5
+				};
+			}
+
+			const stars = Array.from(document.querySelectorAll(".shimmer-wrapper"), element => ({
+				element,
+				x: randomAxis(),
+				y: randomAxis()
+			}));
+			let width, height, previousTime, frame;
+
+			function advance(axis, span, seconds) {
+				const distance = Math.abs(axis.to - axis.from) * span;
+				const duration = Math.max(4, distance / axis.speed);
+				axis.progress += seconds / duration;
+				if (axis.progress >= 1) {
+					axis.from = axis.to;
+					axis.to = Math.random();
+					axis.progress = 0;
+				}
+				const t = axis.progress;
+				const eased = t * t * (3 - 2 * t);
+				return (axis.from + (axis.to - axis.from) * eased) * span;
+			}
+
+			function draw(seconds) {
+				for (const star of stars) {
+					const x = advance(star.x, width, seconds);
+					const y = advance(star.y, height, seconds);
+					star.element.style.transform = `translate(${x}px, ${y}px)`;
+				}
+			}
+
+			function resize() {
+				const star = stars[0].element;
+				width = Math.max(0, document.body.clientWidth - star.offsetWidth);
+				height = Math.max(0, document.body.clientHeight - star.offsetHeight);
+				draw(0);
+			}
+
+			function animate(time) {
+				const seconds = Math.min((time - (previousTime ?? time)) / 1000, 0.1);
+				previousTime = time;
+				draw(seconds);
+				frame = requestAnimationFrame(animate);
+			}
+
+			function updateMotion() {
+				cancelAnimationFrame(frame);
+				previousTime = undefined;
+				frame = requestAnimationFrame(animate);
+			}
+
+			resize();
+			updateMotion();
+			window.addEventListener("resize", resize);
+		</script>
+	</body>
+</html>
