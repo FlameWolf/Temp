@@ -1,16 +1,16 @@
 /**
  * Prints the squares of the first 32 natural numbers.
  *
- * Outputs each square in the format "n × n = n^2" where n ranges from 1 to 32.
+ * Outputs each square in the format "n \xD7 n = n^2" where n ranges from 1 to 32.
  * Results are logged to the console.
  *
  * @example
  * // Console output:
- * // 1 × 1 = 1
- * // 2 × 2 = 4
- * // 3 × 3 = 9
+ * // 1 \xD7 1 = 1
+ * // 2 \xD7 2 = 4
+ * // 3 \xD7 3 = 9
  * // ...
- * // 32 × 32 = 1024
+ * // 32 \xD7 32 = 1024
  */
 new Array(32)
 	.fill(0, 0, 32)

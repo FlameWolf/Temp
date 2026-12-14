@@ -262,7 +262,7 @@
 		<div class="app">
 			<main class="stage" id="stage">
 				<canvas id="view"></canvas>
-				<div class="busy" id="busy">Tracing field lines…</div>
+				<div class="busy" id="busy">Tracing field lines&#x2026;</div>
 				<div class="toast" id="toast" role="status" aria-live="polite"></div>
 			</main>
 			<aside class="panel">
@@ -317,7 +317,7 @@
 				const $ = id => document.getElementById(id);
 				const busy = $("busy");
 				if (!window.Matter) {
-					busy.textContent = "Matter.js failed to load – check your connection.";
+					busy.textContent = "Matter.js failed to load \u2013 check your connection.";
 					busy.style.display = "block";
 					return;
 				}
@@ -362,8 +362,8 @@
 					lineDensity: v => v,
 					strength: v => v + "%",
 					size: v => v + "%",
-					dir: v => v + "° " + PTS[Math.round(v / 45) % 8],
-					earth: v => v + " µT",
+					dir: v => v + "\xB0 " + PTS[Math.round(v / 45) % 8],
+					earth: v => v + " \xB5T",
 					compassSize: v => v + " px"
 				};
 				let W = 800,
@@ -388,7 +388,7 @@
 				}
 				function applyTheme(t) {
 					document.documentElement.dataset.theme = t;
-					$("themeBtn").textContent = t === "dark" ? "☀" : "☾";
+					$("themeBtn").textContent = t === "dark" ? "\u2600" : "\u263E";
 					readColors();
 					dirty.lines = true;
 				}
@@ -405,8 +405,8 @@
 					}
 				});
 				/* ================= magnet + Earth field model =================
-					2-D uniformly magnetised bar: two oppositely charged pole faces (±σ).
-					Closed-form B and stream function A (B = (∂A/∂y, −∂A/∂x)); Earth adds a uniform field pointing up. */
+					2-D uniformly magnetised bar: two oppositely charged pole faces (\xB1\u03C3).
+					Closed-form B and stream function A (B = (\u2202A/\u2202y, \u2212\u2202A/\u2202x)); Earth adds a uniform field pointing up. */
 				const M = { cx: 0, cy: 0, ux: 1, uy: 0, vx: 0, vy: 1, hl: 110, hw: 28, sigma: 1, E: 0, ex: 0, ey: 0 };
 				function updateGeometry() {
 					M.cx = W / 2;
@@ -415,7 +415,7 @@
 					M.ux = Math.sin(b);
 					M.uy = -Math.cos(b);
 					M.vx = -M.uy;
-					M.vy = M.ux; // u = south→north axis
+					M.vy = M.ux; // u = south\u2192north axis
 					const L = (BASE_L * S.size) / 100;
 					M.hl = L / 2;
 					M.hw = (L * ASPECT) / 2;
@@ -563,7 +563,7 @@
 							[-ex, -ey, 2],
 							[-ey, ex, -2],
 							[ey, -ex, -2]
-						]; // out along e+, in along e−
+						]; // out along e+, in along e\u2212
 						for (const [dx, dy, h] of dirs) {
 							const cnt = trace(n.x + dx * 2, n.y + dy * 2, h, false, 1500);
 							const arr = new Float32Array(cnt * 2);
@@ -891,10 +891,10 @@
 						const nx = FX / h,
 							ny = FY / h,
 							hs = h / (h + H0);
-						// torque: induced dipole aligns with the field (period π); weak near null points
+						// torque: induced dipole aligns with the field (period \u3C0); weak near null points
 						const ta = -KROT * hs * Math.sin(2 * (b.angle - Math.atan2(ny, nx))) - GROT * b.angularVelocity;
 						b.torque += (ta * b.inertia) / DT2;
-						// lateral pull toward the nearest "chain" level of the stream function → visible strands
+						// lateral pull toward the nearest "chain" level of the stream function \u2192 visible strands
 						const th = (TAU * (FA - f.ph * df)) / df;
 						const al = -CLAT * Math.min(df / (TAU * h), DMAX) * Math.sin(th);
 						const k = (b.mass / DT2) * al;
@@ -1247,7 +1247,7 @@
 					// readout pill
 					const uT = comp.h / EARTH_K,
 						bearing = ((Math.atan2(Math.cos(needle.angle), -Math.sin(needle.angle)) * 180) / Math.PI + 360) % 360;
-					const txt = comp.isNull ? "NULL POINT" : (uT >= 1000 ? (uT / 1000).toFixed(2) + " mT" : uT.toFixed(0) + " µT") + "  ·  " + bearing.toFixed(0) + "°";
+					const txt = comp.isNull ? "NULL POINT" : (uT >= 1000 ? (uT / 1000).toFixed(2) + " mT" : uT.toFixed(0) + " \xB5T") + "  \xB7  " + bearing.toFixed(0) + "\xB0";
 					ctx.font = "600 12px system-ui,sans-serif";
 					ctx.textAlign = "center";
 					ctx.textBaseline = "middle";

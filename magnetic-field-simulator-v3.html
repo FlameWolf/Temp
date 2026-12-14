@@ -1451,9 +1451,9 @@
 		<main>
 			<section class="workspace" aria-label="Magnetic field experiment">
 				<div class="view can-place compact" id="view">
-					<canvas id="field" aria-label="Flux lines around a bar magnet. North pole at 0 degrees. Earth’s field is 80 microteslas upward. Two magnetic null points." role="img" width="1532" height="360" style="width: 1021px; height: 240px"></canvas>
+					<canvas id="field" aria-label="Flux lines around a bar magnet. North pole at 0 degrees. Earth's field is 80 microteslas upward. Two magnetic null points." role="img" width="1532" height="360" style="width: 1021px; height: 240px"></canvas>
 					<canvas id="trace" aria-hidden="true" width="1532" height="360" style="width: 1021px; height: 240px"></canvas>
-					<div id="magnet" role="slider" aria-label="North pole direction" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="dragmagnet" style="--bar-width: 52.56px; --turn: 90deg; --label-turn: 270deg" aria-valuetext="0°, North">
+					<div id="magnet" role="slider" aria-label="North pole direction" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-describedby="dragmagnet" style="--bar-width: 52.56px; --turn: 90deg; --label-turn: 270deg" aria-valuetext="0&#xB0;, North">
 						<div class="bar">
 							<div class="north"><b>N</b></div>
 							<div class="south"><b>S</b></div>
@@ -1462,7 +1462,7 @@
 					<span class="sr" id="dragmagnet">Drag either end to rotate the magnet. Use the arrow keys to turn by one degree, or hold Shift to turn by 15 degrees.</span>
 					<div class="nullmark" id="zero1" style="left: 544.32px; top: 120px"></div>
 					<div class="nullmark" id="zero2" style="left: 476.68px; top: 120px"></div>
-					<div id="probe" role="group" tabindex="0" aria-label="Compass. 76.9 µT, bearing 353°." aria-describedby="dragprobe" style="--diameter: 40.5px; left: 585.486px; top: 158.194px; --read-x: 0px; --read-y: 38.75px">
+					<div id="probe" role="group" tabindex="0" aria-label="Compass. 76.9 &#xB5;T, bearing 353&#xB0;." aria-describedby="dragprobe" style="--diameter: 40.5px; left: 585.486px; top: 158.194px; --read-x: 0px; --read-y: 38.75px">
 						<svg id="dial" viewBox="-60 -60 120 120" aria-hidden="true">
 							<defs>
 								<linearGradient id="metal" x1=".1" y1="0" x2=".7" y2="1">
@@ -1583,7 +1583,7 @@
 								<circle r="3.5" fill="#e68a16"></circle>
 							</g>
 						</svg>
-						<output id="reading" aria-live="off"><span id="magnitude">76.9 µT</span><span class="sep"></span><span id="bearing">353°</span></output>
+						<output id="reading" aria-live="off"><span id="magnitude">76.9 &#xB5;T</span><span class="sep"></span><span id="bearing">353&#xB0;</span></output>
 					</div>
 					<span class="sr" id="dragprobe">Drag the compass, or place it by clicking the field. The arrow keys move it, and Shift moves it faster.</span>
 					<div class="modes float" role="group" aria-label="Visualization mode">
@@ -1646,7 +1646,7 @@
 							<input type="range" id="lineDensity" min="10" max="100" step="1" aria-label="Line density" aria-valuetext="50%" style="--fraction: 44.44444444444444%; --darkreader-bgimg--fraction: 44.44444444444444%"/>
 						</label>
 						<label class="row">Direction arrows<input class="switch" type="checkbox" role="switch" id="arrows"/></label>
-						<label class="row" id="earth-line-option">Earth’s field lines<input class="switch" type="checkbox" role="switch" id="earthLines"/></label>
+						<label class="row" id="earth-line-option">Earth's field lines<input class="switch" type="checkbox" role="switch" id="earthLines"/></label>
 					</div>
 					<div class="stack" id="grain-options" hidden="">
 						<label class="slider">
@@ -1684,15 +1684,15 @@
 						<div class="row direction">
 							<span id="north-label">North pole</span>
 							<button id="angle" class="bordered" popovertarget="orientation" aria-labelledby="north-label angleText">
-								<span id="angleText">North (0°)</span><svg class="icon"><use href="#i-chevron"></use></svg>
+								<span id="angleText">North (0&#xB0;)</span><svg class="icon"><use href="#i-chevron"></use></svg>
 							</button>
 							<div id="orientation" popover="auto">
 								<label class="slider">
 									<span>North pole direction </span>
-									<output for="degrees">0°</output>
-									<input type="range" id="degrees" min="0" max="359" step="1" aria-label="North pole angle" aria-valuetext="0°" style="--fraction: 0%; --darkreader-bgimg--fraction: 0%"/>
+									<output for="degrees">0&#xB0;</output>
+									<input type="range" id="degrees" min="0" max="359" step="1" aria-label="North pole angle" aria-valuetext="0&#xB0;" style="--fraction: 0%; --darkreader-bgimg--fraction: 0%"/>
 								</label>
-								<div id="directions" role="group" aria-label="Preset directions"><button title="North (0°)" aria-label="North (0°)" data-deg="0" aria-pressed="true">N</button><button title="Northeast (45°)" aria-label="Northeast (45°)" data-deg="45" aria-pressed="false">NE</button><button title="East (90°)" aria-label="East (90°)" data-deg="90" aria-pressed="false">E</button><button title="Southeast (135°)" aria-label="Southeast (135°)" data-deg="135" aria-pressed="false">SE</button><button title="South (180°)" aria-label="South (180°)" data-deg="180" aria-pressed="false">S</button><button title="Southwest (225°)" aria-label="Southwest (225°)" data-deg="225" aria-pressed="false">SW</button><button title="West (270°)" aria-label="West (270°)" data-deg="270" aria-pressed="false">W</button><button title="Northwest (315°)" aria-label="Northwest (315°)" data-deg="315" aria-pressed="false">NW</button></div>
+								<div id="directions" role="group" aria-label="Preset directions"><button title="North (0&#xB0;)" aria-label="North (0&#xB0;)" data-deg="0" aria-pressed="true">N</button><button title="Northeast (45&#xB0;)" aria-label="Northeast (45&#xB0;)" data-deg="45" aria-pressed="false">NE</button><button title="East (90&#xB0;)" aria-label="East (90&#xB0;)" data-deg="90" aria-pressed="false">E</button><button title="Southeast (135&#xB0;)" aria-label="Southeast (135&#xB0;)" data-deg="135" aria-pressed="false">SE</button><button title="South (180&#xB0;)" aria-label="South (180&#xB0;)" data-deg="180" aria-pressed="false">S</button><button title="Southwest (225&#xB0;)" aria-label="Southwest (225&#xB0;)" data-deg="225" aria-pressed="false">SW</button><button title="West (270&#xB0;)" aria-label="West (270&#xB0;)" data-deg="270" aria-pressed="false">W</button><button title="Northwest (315&#xB0;)" aria-label="Northwest (315&#xB0;)" data-deg="315" aria-pressed="false">NW</button></div>
 							</div>
 						</div>
 					</div>
@@ -1710,8 +1710,8 @@
 					<div class="stack" id="earth-options">
 						<label class="slider">
 							<span>Strength </span>
-							<output for="earthStrength">80 µT</output>
-							<input type="range" id="earthStrength" min="10" max="80" step="1" aria-label="Earth's field strength" aria-valuetext="80 µT" style="--fraction: 100%; --darkreader-bgimg--fraction: 21.428571428571427%"/>
+							<output for="earthStrength">80 &#xB5;T</output>
+							<input type="range" id="earthStrength" min="10" max="80" step="1" aria-label="Earth's field strength" aria-valuetext="80 &#xB5;T" style="--fraction: 100%; --darkreader-bgimg--fraction: 21.428571428571427%"/>
 						</label>
 					</div>
 				</section>
@@ -1736,7 +1736,7 @@
 					<button id="jump" class="action primary" aria-label="Jump to nearest null point" title="Move the compass to the nearest null point">
 						<svg class="icon"><use href="#i-jump"></use></svg>Jump to null point
 					</button>
-					<small id="jump-hint" hidden="">Enable Earth’s field to create null points.</small>
+					<small id="jump-hint" hidden="">Enable Earth's field to create null points.</small>
 				</section>
 			</aside>
 		</main>
@@ -1749,16 +1749,16 @@
 			</div>
 			<div class="guide-body">
 				<h3>Measure the field</h3>
-				<p>Click or tap the field to place the compass, or drag it by the dial. The red tip follows the combined field. The readout shows its strength in microteslas (µT) or milliteslas (mT) and its bearing clockwise from north, at the top of the screen.</p>
+				<p>Click or tap the field to place the compass, or drag it by the dial. The red tip follows the combined field. The readout shows its strength in microteslas (&#xB5;T) or milliteslas (mT) and its bearing clockwise from north, at the top of the screen.</p>
 				<h3>Change the pattern</h3>
-				<p>Drag either end of the bar to rotate it, or use <b>North pole</b> to set an exact angle. Switch to <b>Iron filings</b> to scatter grains along the local field. In <b>Flux lines</b>, the dashed lines show Earth’s uniform field alone. Hiding them leaves its effect in place.</p>
+				<p>Drag either end of the bar to rotate it, or use <b>North pole</b> to set an exact angle. Switch to <b>Iron filings</b> to scatter grains along the local field. In <b>Flux lines</b>, the dashed lines show Earth's uniform field alone. Hiding them leaves its effect in place.</p>
 				<h3>Find a null point</h3>
 				<p>Where the two fields cancel, the compass has no preferred direction. Select <b>Jump to null point</b> to reach the closest one. If a null point is out of view, select <b>Fit nulls</b> in the legend to see both. Move the compass slightly away to see the needle return. <b>Trace field line</b> highlights the path through the compass when a direction exists.</p>
 				<h3>Keyboard controls</h3>
 				<p>Focus the compass or magnet and use the arrow keys to move or rotate it. Hold Shift for larger steps. Expand the field for extra room and zoom controls. Press Escape to exit the expanded field.</p>
 				<details>
 					<summary>About the model</summary>
-					<p>This two-dimensional view samples an idealized bar magnet in its central plane. Outside the magnet, two opposite poles give an inverse-square field. The magnet’s size changes the pole spacing. Earth adds a uniform field pointing up. The compass, grains, null points and paths use the same vector sum. Line spacing is adjustable for clarity. The readings are illustrative.</p>
+					<p>This two-dimensional view samples an idealized bar magnet in its central plane. Outside the magnet, two opposite poles give an inverse-square field. The magnet's size changes the pole spacing. Earth adds a uniform field pointing up. The compass, grains, null points and paths use the same vector sum. Line spacing is adjustable for clarity. The readings are illustrative.</p>
 				</details>
 			</div>
 			<div class="dialog-foot"><a download="magnetic-field-simulator.html" href="blob:https://firefox.localhost/73c1cbe6-6e27-4057-9b70-f4537a2c9b12" id="download">Download offline HTML</a><button class="action primary" id="done">Got it</button></div>
@@ -1877,7 +1877,7 @@
 			"use strict";
 			(() => {
 				// Coordinates are relative to the centre, with y increasing down the screen.
-				// One distance unit is the default half-length of the magnet. Fields are in µT.
+				// One distance unit is the default half-length of the magnet. Fields are in \xB5T.
 				const $ = id => document.getElementById(id);
 				const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
 				const turn = degrees => ((degrees % 360) + 360) % 360;
@@ -2137,7 +2137,7 @@
 					magnet.style.setProperty("--turn", turn(state.degrees - 270) + "deg");
 					magnet.style.setProperty("--label-turn", turn(270 - state.degrees) + "deg");
 					magnet.setAttribute("aria-valuenow", state.degrees);
-					magnet.setAttribute("aria-valuetext", state.degrees + "°, " + dirNames[direction(state.degrees)]);
+					magnet.setAttribute("aria-valuetext", state.degrees + "\xB0, " + dirNames[direction(state.degrees)]);
 					zeros.forEach((z, i) => {
 						const marker = $("zero" + (i + 1));
 						marker.style.left = sx(z.x) + "px";
@@ -2504,7 +2504,7 @@
 					bg.fillStyle = fadeY;
 					bg.fillRect(0, 0, W, H);
 					const label = state.mode === "lines" ? "Flux lines" : "Iron filings";
-					$("field").setAttribute("aria-label", label + " around a bar magnet. North pole at " + state.degrees + " degrees. " + (state.earth ? "Earth’s field is " + ambient + " microteslas upward. Two magnetic null points." : "Earth’s field is off. No external null points."));
+					$("field").setAttribute("aria-label", label + " around a bar magnet. North pole at " + state.degrees + " degrees. " + (state.earth ? "Earth's field is " + ambient + " microteslas upward. Two magnetic null points." : "Earth's field is off. No external null points."));
 				}
 				function paintTrace(x, y) {
 					// The ideal bar is opaque, so show just the external parts of the path.
@@ -2632,8 +2632,8 @@
 					const angle = turn((Math.atan2(f.x, -f.y) * 180) / Math.PI);
 					$("needle").setAttribute("transform", "rotate(" + angle + ")");
 					probe.classList.toggle("is-null", isNull);
-					const reading = isNull ? "0 µT" : mag >= 1000 ? (mag / 1000).toFixed(2) + " mT" : (mag < 1 ? mag.toPrecision(2) : mag.toFixed(1)) + " µT";
-					const heading = isNull ? "Null point" : turn(Math.round(angle)) + "°";
+					const reading = isNull ? "0 \xB5T" : mag >= 1000 ? (mag / 1000).toFixed(2) + " mT" : (mag < 1 ? mag.toPrecision(2) : mag.toFixed(1)) + " \xB5T";
+					const heading = isNull ? "Null point" : turn(Math.round(angle)) + "\xB0";
 					$("magnitude").textContent = reading;
 					$("bearing").textContent = heading;
 					probe.setAttribute("aria-label", isNull ? "Compass at a null point. Zero field." : "Compass. " + reading + ", bearing " + heading + ".");
@@ -2695,7 +2695,7 @@
 					const key = input.id,
 						value = state[key];
 					input.value = value;
-					const suffix = { degrees: "°", earthStrength: " µT", grainLength: " px" }[key] || "%";
+					const suffix = { degrees: "\xB0", earthStrength: " \xB5T", grainLength: " px" }[key] || "%";
 					const label = value + suffix;
 					outputs[key].textContent = label;
 					input.setAttribute("aria-valuetext", label);
@@ -2704,7 +2704,7 @@
 				}
 				function presetUI() {
 					const pos = direction(state.degrees);
-					$("angleText").textContent = (state.degrees % 45 === 0 ? dirNames[pos] : dirs[pos]) + " (" + state.degrees + "°)";
+					$("angleText").textContent = (state.degrees % 45 === 0 ? dirNames[pos] : dirs[pos]) + " (" + state.degrees + "\xB0)";
 					for (const item of $("directions").children) {
 						item.setAttribute("aria-pressed", +item.dataset.deg === state.degrees);
 					}
@@ -2737,7 +2737,7 @@
 					}
 					enableGroup("compass-options", state.compass);
 					$("jump").disabled = !state.earth || !zeros.length;
-					$("jump").title = state.earth ? "Move the compass to the nearest null point" : "Enable Earth’s field first";
+					$("jump").title = state.earth ? "Move the compass to the nearest null point" : "Enable Earth's field first";
 					$("jump-hint").hidden = state.earth;
 					presetUI();
 				}
@@ -2803,7 +2803,7 @@
 				for (const { degree, label, title } of presetNames) {
 					const btn = document.createElement("button");
 					btn.textContent = label;
-					btn.title = title + " (" + degree + "°)";
+					btn.title = title + " (" + degree + "\xB0)";
 					btn.setAttribute("aria-label", btn.title);
 					btn.dataset.deg = degree;
 					btn.addEventListener("click", () => {
