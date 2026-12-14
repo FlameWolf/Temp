@@ -95,7 +95,10 @@ function resize() {
 	invalidate();
 }
 function defaultPosition() {
-	return { x: (metrics.w * 0.285) / metrics.scale, y: (-metrics.h * 0.218) / metrics.scale };
+	return {
+		x: (metrics.w * 0.285) / metrics.scale,
+		y: (-metrics.h * 0.218) / metrics.scale
+	};
 }
 function clampPosition() {
 	const { bounds, scale } = metrics;
@@ -106,7 +109,10 @@ function screenPos(x, y) {
 	return [metrics.cx + x * metrics.scale, metrics.cy + y * metrics.scale];
 }
 function worldPos(x, y) {
-	return { x: (x - metrics.cx) / metrics.scale, y: (y - metrics.cy) / metrics.scale };
+	return {
+		x: (x - metrics.cx) / metrics.scale,
+		y: (y - metrics.cy) / metrics.scale
+	};
 }
 function segment(ctx, x1, y1, x2, y2) {
 	ctx.beginPath();
@@ -366,11 +372,6 @@ function magnet(ctx) {
 	ctx.fillRect(-w / 2, -h / 2, w / 2, h);
 	ctx.fillStyle = gradient("#91adbb", "#7799aa", "#688a99");
 	ctx.fillRect(0, -h / 2, w / 2, h);
-	ctx.fillStyle = "#fff9";
-	ctx.fillRect(-0.7, -h / 2, 1.4, h);
-	ctx.lineWidth = 1;
-	ctx.strokeStyle = "#ffffff70";
-	segment(ctx, -w / 2 + 3, -h / 2 + 2, w / 2 - 3, -h / 2 + 2);
 	ctx.restore();
 	ctx.lineWidth = 1;
 	round(ctx, -w / 2, -h / 2, w, h, 4, null, "#394c4366");
@@ -507,8 +508,12 @@ function readProbe() {
 	const mag = Math.hypot(u, v + model.earth),
 		sum = Math.hypot(u, v);
 	const isNull = model.earth > 0 && sum < 0.02;
-	const magnetWins = mag >= model.earth;
-	return { sum, isNull, angle: magnetWins ? Math.atan2(v + model.earth, u) : -Math.PI / 2, source: isNull ? "Null point" : magnetWins ? "Bar magnet" : "Earth" };
+	return {
+		sum,
+		isNull,
+		angle: Math.atan2(v, u),
+		source: isNull ? "Null point" : mag >= model.earth ? "Bar magnet" : "Earth"
+	};
 }
 function paint() {
 	frame = 0;
