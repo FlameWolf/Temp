@@ -360,17 +360,9 @@ function magnet(ctx) {
 	ctx.shadowOffsetY = 0;
 	ctx.save();
 	ctx.clip();
-	const gradient = (top, mid, bottom) => {
-		const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-		g.addColorStop(0, top);
-		g.addColorStop(0.16, mid);
-		g.addColorStop(0.83, mid);
-		g.addColorStop(1, bottom);
-		return g;
-	};
-	ctx.fillStyle = gradient("#e99380", "#d67563", "#ba6253");
+	ctx.fillStyle = "#bf4040";
 	ctx.fillRect(-w / 2, -h / 2, w / 2, h);
-	ctx.fillStyle = gradient("#91adbb", "#7799aa", "#688a99");
+	ctx.fillStyle = "#4040bf";
 	ctx.fillRect(0, -h / 2, w / 2, h);
 	ctx.restore();
 	ctx.lineWidth = 1;
