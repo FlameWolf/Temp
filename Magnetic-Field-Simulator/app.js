@@ -94,11 +94,11 @@
 		const atNull = b.magnitude < 1e-6;
 		const bearing = ((Math.atan2(b.x, b.y) * 180) / Math.PI + 360) % 360;
 		const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-		const coord = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "\x2212");
-		el("field-strength").value = active ? b.magnitude.toFixed(1) : "\x2014";
-		el("bearing").value = active && !atNull ? (Math.round(bearing) % 360) + "\xB0" : "\x2014";
+		const coord = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "\u2212");
+		el("field-strength").value = active ? b.magnitude.toFixed(1) : "\u2014";
+		el("bearing").value = active && !atNull ? (Math.round(bearing) % 360) + "\xB0" : "\u2014";
 		el("bearing-name").textContent = !active ? "" : atNull ? "At null" : directions[Math.round(bearing / 22.5) % 16];
-		el("position").value = active ? coord(p.x) + ", " + coord(p.y) : "\x2014";
+		el("position").value = active ? coord(p.x) + ", " + coord(p.y) : "\u2014";
 		el("measurements").classList.toggle("inactive", !active);
 		el("legend-trace").hidden = !active || !state.trace || atNull;
 		const note = !view.field.earth ? "Enable Earth's field to find a null point." : !view.nulls.length ? "There are no exterior null points at these settings." : active && atNull ? "At this null, the fields cancel and the compass has no preferred bearing." : "";
