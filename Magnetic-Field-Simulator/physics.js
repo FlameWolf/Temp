@@ -46,7 +46,9 @@ class MagneticField {
 	// Integral of log(distance) along a face. Its difference gives the stream function.
 	static primitive(t, w) {
 		const r2 = t * t + w * w;
-		if (r2 === 0) return 0;
+		if (r2 === 0) {
+			return 0;
+		}
 		return t * (0.5 * Math.log(r2) - 1) + w * Math.atan2(t, w);
 	}
 
@@ -66,7 +68,9 @@ class MagneticField {
 	}
 
 	nullPoints() {
-		if (this.earth === 0) return [];
+		if (this.earth === 0) {
+			return [];
+		}
 		// Solve for the two exterior zeros of the complex field in the bar's frame.
 		const re = (-this.earth * this.dx) / this.k;
 		const im = (-this.earth * this.dy) / this.k;
@@ -84,7 +88,9 @@ class MagneticField {
 			u = squareIm / (2 * v);
 		}
 		const point = this.toWorld(u, v);
-		if (this.contains(point.x, point.y) || this.fieldAt(point.x, point.y).magnitude > 1e-6) return [];
+		if (this.contains(point.x, point.y) || this.fieldAt(point.x, point.y).magnitude > 1e-6) {
+			return [];
+		}
 		return [point, { x: -point.x, y: -point.y }];
 	}
 }
@@ -117,7 +123,9 @@ class StreamGrid {
 		const { nx, ny, sx, sy, values } = this;
 		const nodes = new Map();
 		const node = (key, x, y) => {
-			if (!nodes.has(key)) nodes.set(key, { x, y, neighbors: [], visited: false });
+			if (!nodes.has(key)) {
+				nodes.set(key, { x, y, neighbors: [], visited: false });
+			}
 			return nodes.get(key);
 		};
 		const link = (a, b) => {
@@ -135,12 +143,22 @@ class StreamGrid {
 					sb = b >= 0,
 					sc = c >= 0,
 					sd = d >= 0;
-				if (sa === sb && sa === sc && sa === sd) continue;
+				if (sa === sb && sa === sc && sa === sd) {
+					continue;
+				}
 				const edges = [];
-				if (sa !== sb) edges.push(node(k * 2, (i + a / (a - b)) * sx, j * sy));
-				if (sb !== sc) edges.push(node((k + 1) * 2 + 1, (i + 1) * sx, (j + b / (b - c)) * sy));
-				if (sd !== sc) edges.push(node((k + nx) * 2, (i + d / (d - c)) * sx, (j + 1) * sy));
-				if (sa !== sd) edges.push(node(k * 2 + 1, i * sx, (j + a / (a - d)) * sy));
+				if (sa !== sb) {
+					edges.push(node(k * 2, (i + a / (a - b)) * sx, j * sy));
+				}
+				if (sb !== sc) {
+					edges.push(node((k + 1) * 2 + 1, (i + 1) * sx, (j + b / (b - c)) * sy));
+				}
+				if (sd !== sc) {
+					edges.push(node((k + nx) * 2, (i + d / (d - c)) * sx, (j + 1) * sy));
+				}
+				if (sa !== sd) {
+					edges.push(node(k * 2 + 1, i * sx, (j + a / (a - d)) * sy));
+				}
 				if (edges.length === 2) {
 					link(edges[0], edges[1]);
 				} else if (a * c - b * d >= 0) {
@@ -164,11 +182,23 @@ class StreamGrid {
 				previous = current;
 				current = next;
 			}
-			if (current === first) path.push(first);
-			if (path.length > 1) paths.push(path);
+			if (current === first) {
+				path.push(first);
+			}
+			if (path.length > 1) {
+				paths.push(path);
+			}
 		}
-		for (const n of nodes.values()) if (n.neighbors.length === 1 && !n.visited) follow(n);
-		for (const n of nodes.values()) if (!n.visited) follow(n);
+		for (const n of nodes.values()) {
+			if (n.neighbors.length === 1 && !n.visited) {
+				follow(n);
+			}
+		}
+		for (const n of nodes.values()) {
+			if (!n.visited) {
+				follow(n);
+			}
+		}
 		return paths;
 	}
 }

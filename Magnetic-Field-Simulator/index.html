@@ -74,7 +74,6 @@
 				<symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 			</defs>
 		</svg>
-
 		<header class="topbar">
 			<div class="topbar-inner">
 				<div class="brand"><img src="fieldwork.svg" width="35" height="35" alt=""/><span>Fieldwork</span></div>
@@ -94,7 +93,6 @@
 				</div>
 			</div>
 		</header>
-
 		<main class="workspace">
 			<div class="page-intro">
 				<div>
@@ -105,15 +103,15 @@
 					<svg class="icon"><use href="#i-reset"/></svg>Reset
 				</button>
 			</div>
-
 			<div class="workbench">
 				<div class="instrument-column">
 					<section class="card view-card" id="view-card" aria-labelledby="view-heading">
 						<div class="card-head field-head">
 							<h2 id="view-heading">
-								<span class="section-icon"
-									><svg class="icon"><use href="#i-view"/></svg></span
-								>Field view
+								<label class="section-icon">
+									<svg class="icon"><use href="#i-view"/></svg>
+									<span>Field view</span>
+								</label>
 							</h2>
 							<div class="mode-switch" role="group" aria-label="Field visualization">
 								<button id="mode-flux" type="button" aria-pressed="true">
@@ -146,13 +144,13 @@
 							<li id="legend-trace" hidden><span class="sample trace-sample"></span>Compass trace</li>
 						</ul>
 					</section>
-
 					<section class="card probe-card" aria-labelledby="probe-heading">
 						<div class="card-head probe-head">
 							<h2 id="probe-heading">
-								<span class="section-icon"
-									><svg class="icon"><use href="#i-compass"/></svg></span
-								>Compass probe
+								<label class="section-icon">
+									<svg class="icon"><use href="#i-compass"/></svg>
+									<span>Compass probe</span>
+								</label>
 							</h2>
 							<label class="inline-toggle" for="show-compass"><span>Show compass</span><input class="switch" id="show-compass" type="checkbox" checked/></label>
 						</div>
@@ -179,13 +177,13 @@
 						<p id="null-note" class="null-note" hidden></p>
 					</section>
 				</div>
-
 				<aside class="card settings-card" aria-labelledby="controls-heading">
 					<div class="card-head settings-head">
 						<h2 id="controls-heading">
-							<span class="section-icon"
-								><svg class="icon"><use href="#i-controls"/></svg></span
-							>Field controls
+							<label class="section-icon">
+								<svg class="icon"><use href="#i-controls"/></svg>
+								<span>Field controls</span>
+							</label>
 						</h2>
 					</div>
 					<details class="control-group" id="display-group" open>
@@ -243,8 +241,11 @@
 										<option value="225">Southwest &#xB7; 225&#xB0;</option>
 										<option value="270" selected>West &#xB7; 270&#xB0;</option>
 										<option value="315">Northwest &#xB7; 315&#xB0;</option>
-										<option value="custom">Custom angle</option></select
-									><svg class="icon"><use href="#i-chevron"/></svg>
+										<option value="custom">Custom angle</option>
+									</select>
+									<span>
+										<svg class="icon"><use href="#i-chevron"/></svg>
+									</span>
 								</div>
 							</div>
 							<div id="custom-angle-field" class="slider-field" hidden>
@@ -283,13 +284,13 @@
 				</aside>
 			</div>
 		</main>
-
 		<dialog id="guide" aria-labelledby="guide-title">
 			<div class="guide-head">
 				<h2 id="guide-title">
-					<span class="section-icon"
-						><svg class="icon"><use href="#i-book"/></svg></span
-					>Field guide
+					<label class="section-icon">
+						<svg class="icon"><use href="#i-book"/></svg>
+						<span>Field guide</span>
+					</label>
 				</h2>
 				<button type="button" id="guide-close" class="icon-button" aria-label="Close field guide">
 					<svg class="icon"><use href="#i-cross"/></svg>

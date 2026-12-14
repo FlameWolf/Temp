@@ -12,7 +12,9 @@ function seededRandom(seed) {
 function strokePath(context, points) {
 	context.beginPath();
 	context.moveTo(points[0].x, points[0].y);
-	for (let i = 1; i < points.length; i++) context.lineTo(points[i].x, points[i].y);
+	for (let i = 1; i < points.length; i++) {
+		context.lineTo(points[i].x, points[i].y);
+	}
 	context.stroke();
 }
 
@@ -64,15 +66,21 @@ class FieldView {
 		const w = this.plane.clientWidth,
 			h = this.plane.clientHeight;
 		const dpr = Math.min(window.devicePixelRatio || 1, 3);
-		if (!w || !h || (!force && w === this.w && h === this.h && dpr === this.dpr)) return;
+		if (!w || !h || (!force && w === this.w && h === this.h && dpr === this.dpr)) {
+			return;
+		}
 		this.w = w;
 		this.h = h;
 		this.dpr = dpr;
 		for (const canvas of [this.canvas, this.probeCanvas]) {
 			const width = Math.round(w * dpr),
 				height = Math.round(h * dpr);
-			if (canvas.width !== width) canvas.width = width;
-			if (canvas.height !== height) canvas.height = height;
+			if (canvas.width !== width) {
+				canvas.width = width;
+			}
+			if (canvas.height !== height) {
+				canvas.height = height;
+			}
 		}
 		this.base.setTransform(dpr, 0, 0, dpr, 0, 0);
 		this.overlay.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -85,13 +93,21 @@ class FieldView {
 		let scale = Math.min(this.w / (this.w < 520 ? 42 : 50), this.h / 29.5);
 		for (const point of this.nulls) {
 			const margin = 20;
-			if (point.x) scale = Math.min(scale, (this.w / 2 - margin) / Math.abs(point.x));
-			if (point.y) scale = Math.min(scale, (this.h / 2 - margin) / Math.abs(point.y));
+			if (point.x) {
+				scale = Math.min(scale, (this.w / 2 - margin) / Math.abs(point.x));
+			}
+			if (point.y) {
+				scale = Math.min(scale, (this.h / 2 - margin) / Math.abs(point.y));
+			}
 		}
 		// Retain the measured location as the viewport or the field parameters change.
 		const p = this.state.position;
-		if (p.x) scale = Math.min(scale, Math.max(1, this.w / 2 - 1) / Math.abs(p.x));
-		if (p.y) scale = Math.min(scale, Math.max(1, this.h / 2 - 1) / Math.abs(p.y));
+		if (p.x) {
+			scale = Math.min(scale, Math.max(1, this.w / 2 - 1) / Math.abs(p.x));
+		}
+		if (p.y) {
+			scale = Math.min(scale, Math.max(1, this.h / 2 - 1) / Math.abs(p.y));
+		}
 		this.scale = Math.max(0.2, scale);
 		const ruler = this.scale * 5 < 30 ? 10 : 5;
 		document.getElementById("scale-bar").style.width = ruler * this.scale + "px";
@@ -99,8 +115,12 @@ class FieldView {
 	}
 
 	request(base = false) {
-		if (base) this.baseDirty = true;
-		if (this.frame) return;
+		if (base) {
+			this.baseDirty = true;
+		}
+		if (this.frame) {
+			return;
+		}
 		this.frame = requestAnimationFrame(() => {
 			this.frame = 0;
 			if (this.baseDirty) {
@@ -138,7 +158,9 @@ class FieldView {
 		ctx.fillRect(0, 0, this.w, this.h);
 		this.drawGrid(ctx);
 		if (this.state.mode === "flux") {
-			if (this.state.earthOverlay && this.field.earth) this.drawEarth(ctx);
+			if (this.state.earthOverlay && this.field.earth) {
+				this.drawEarth(ctx);
+			}
 			this.drawFlux(ctx);
 		} else {
 			this.drawFilings(ctx);
@@ -224,7 +246,9 @@ class FieldView {
 		for (let n = start; n <= end; n++) {
 			for (const path of grid.contours(n * step)) {
 				strokePath(ctx, path);
-				if (this.state.arrows) this.sampleArrows(path, n, occupied, arrowPositions);
+				if (this.state.arrows) {
+					this.sampleArrows(path, n, occupied, arrowPositions);
+				}
 			}
 		}
 		if (arrowPositions.length) {
@@ -251,18 +275,28 @@ class FieldView {
 				b = path[i];
 			const ds = Math.hypot(b.x - a.x, b.y - a.y);
 			untilNext -= ds;
-			if (untilNext > 0 || !ds) continue;
+			if (untilNext > 0 || !ds) {
+				continue;
+			}
 			const t = Math.max(0, 1 + untilNext / ds);
 			const x = a.x + t * (b.x - a.x),
 				y = a.y + t * (b.y - a.y);
 			untilNext += 143;
-			if (x < 10 || y < 9 || x > this.w - 10 || y > this.h - 9) continue;
+			if (x < 10 || y < 9 || x > this.w - 10 || y > this.h - 9) {
+				continue;
+			}
 			const p = this.atPixel(x, y);
-			if (this.field.contains(p.x, p.y, 0.55)) continue;
+			if (this.field.contains(p.x, p.y, 0.55)) {
+				continue;
+			}
 			const key = Math.floor(x / 19) + "," + Math.floor(y / 19);
-			if (occupied.has(key)) continue;
+			if (occupied.has(key)) {
+				continue;
+			}
 			const v = this.field.fieldAt(p.x, p.y);
-			if (v.magnitude < 1) continue;
+			if (v.magnitude < 1) {
+				continue;
+			}
 			occupied.add(key);
 			positions.push([x, y, v.x / v.magnitude, -v.y / v.magnitude]);
 		}
@@ -310,15 +344,25 @@ class FieldView {
 		ctx.clearRect(0, 0, this.w, this.h);
 		const p = this.state.position;
 		const b = this.field.fieldAt(p.x, p.y);
-		if (this.state.showCompass && this.state.trace && b.magnitude > 1e-6) this.drawTrace(ctx, p);
+		if (this.state.showCompass && this.state.trace && b.magnitude > 1e-6) {
+			this.drawTrace(ctx, p);
+		}
 		this.drawMagnet(ctx);
-		if (this.state.mode === "flux") for (const point of this.nulls) this.drawNull(ctx, point);
-		if (this.state.showCompass) this.drawCompass(ctx, p, b);
+		if (this.state.mode === "flux") {
+			for (const point of this.nulls) {
+				this.drawNull(ctx, point);
+			}
+		}
+		if (this.state.showCompass) {
+			this.drawCompass(ctx, p, b);
+		}
 	}
 
 	drawTrace(ctx, p) {
 		const paths = this.getGrid().contours(this.field.streamAt(p.x, p.y));
-		if (!paths.length) return;
+		if (!paths.length) {
+			return;
+		}
 		const x = this.xToScreen(p.x),
 			y = this.yToScreen(p.y);
 		let best = null,
@@ -394,7 +438,9 @@ class FieldView {
 		]) {
 			ctx.save();
 			ctx.translate(sign * length * 0.272, 0);
-			if (upright < 0) ctx.rotate(Math.PI);
+			if (upright < 0) {
+				ctx.rotate(Math.PI);
+			}
 			ctx.fillText(label, 0, height * 0.013);
 			ctx.restore();
 		}
@@ -566,7 +612,9 @@ class FieldView {
 			return Math.hypot(pos.x - this.xToScreen(p.x), pos.y - this.yToScreen(p.y)) <= this.compassRadius();
 		};
 		canvas.addEventListener("pointerdown", e => {
-			if (!this.state.showCompass || !e.isPrimary || e.button !== 0) return;
+			if (!this.state.showCompass || !e.isPrimary || e.button !== 0) {
+				return;
+			}
 			const pos = local(e),
 				p = this.state.position;
 			const onCompass = isOnCompass(pos);
@@ -590,15 +638,23 @@ class FieldView {
 			}
 		});
 		const release = e => {
-			if (this.drag?.id !== e.pointerId) return;
+			if (this.drag?.id !== e.pointerId) {
+				return;
+			}
 			this.drag = null;
 			canvas.classList.remove("is-dragging");
-			if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+			if (canvas.hasPointerCapture(e.pointerId)) {
+				canvas.releasePointerCapture(e.pointerId);
+			}
 		};
-		for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, release);
+		for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+			canvas.addEventListener(type, release);
+		}
 		canvas.addEventListener("keydown", e => {
 			const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-			if (!this.state.showCompass || !moves[e.key]) return;
+			if (!this.state.showCompass || !moves[e.key]) {
+				return;
+			}
 			e.preventDefault();
 			const [dx, dy] = moves[e.key],
 				distance = e.shiftKey ? 1 : 0.25;

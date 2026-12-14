@@ -1020,8 +1020,9 @@
 			}
 			function sync() {
 				document.querySelectorAll("input").forEach(input => {
-					if (input.type === "checkbox") input.checked = s[input.id];
-					else {
+					if (input.type === "checkbox") {
+						input.checked = s[input.id];
+					} else {
 						input.value = s[input.id];
 						$(input.id + "Val").value = input.value + input.dataset.unit;
 						input.style.setProperty("--fill", (100 * (input.value - input.min)) / (input.max - input.min) + "%");
@@ -1032,7 +1033,9 @@
 				$("jump").title = s.earth ? "Move to the closest point where the fields cancel" : "Enable Earth's field to create null points";
 				$("compassSize").disabled = $("trace").disabled = !s.compass;
 				$("northValue").textContent = labels[s.angle / 90] || s.angle + "\xB0";
-				for (const b of $("angles").children) b.setAttribute("aria-pressed", +b.dataset.deg === s.angle);
+				for (const b of $("angles").children) {
+					b.setAttribute("aria-pressed", +b.dataset.deg === s.angle);
+				}
 				$("flux").setAttribute("aria-pressed", !s.iron);
 				$("iron").setAttribute("aria-pressed", s.iron);
 				$("lineOptions").hidden = $("earthRow").hidden = $("fieldKey").hidden = s.iron;
@@ -1051,20 +1054,26 @@
 			}
 			function request(full = false) {
 				dirty = dirty || full;
-				if (!drawID) drawID = requestAnimationFrame(render);
+				if (!drawID) {
+					drawID = requestAnimationFrame(render);
+				}
 			}
 			document.querySelectorAll("input").forEach(
 				el =>
 					(el.oninput = () => {
 						s[el.id] = el.type === "checkbox" ? el.checked : +el.value;
-						if (el.id === "compass" && s.compass) keepVisible();
+						if (el.id === "compass" && s.compass) {
+							keepVisible();
+						}
 						update(!["trace", "compass", "compassSize"].includes(el.id));
 					})
 			);
 			$("help").onclick = () => $("guide").showModal();
 			$("close").onclick = () => $("guide").close();
 			$("guide").onclick = e => {
-				if (e.target === $("guide") && e.clientX < $("guide").getBoundingClientRect().left) $("guide").close();
+				if (e.target === $("guide") && e.clientX < $("guide").getBoundingClientRect().left) {
+					$("guide").close();
+				}
 			};
 			$("flux").onclick = () => {
 				s.iron = false;
@@ -1087,7 +1096,9 @@
 			}
 			$("expand").onclick = () => expand(!document.body.classList.contains("expanded"));
 			document.addEventListener("keydown", e => {
-				if (e.key === "Escape" && !$("guide").open) expand(false);
+				if (e.key === "Escape" && !$("guide").open) {
+					expand(false);
+				}
 			});
 			$("reset").onclick = () => {
 				s = initial();
@@ -1113,7 +1124,9 @@
 			$("zoomReset").onclick = () => setZoom(1);
 			const unitScale = () => Math.min(W / 930, H / 730);
 			function keepVisible() {
-				if (!s.probe) return;
+				if (!s.probe) {
+					return;
+				}
 				const x = (W / 2 - 10) / scale,
 					y = (H / 2 - 10) / scale;
 				s.probe = [clamp(s.probe[0], -x, x), clamp(s.probe[1], -y, y)];
@@ -1127,7 +1140,9 @@
 					c.height = Math.round(H * ratio);
 				}
 				scale = unitScale() * s.zoom;
-				if (!s.probe) s.probe = [-Math.min(286, (W * 0.3) / scale), -Math.min(177, (H * 0.235) / scale)];
+				if (!s.probe) {
+					s.probe = [-Math.min(286, (W * 0.3) / scale), -Math.min(177, (H * 0.235) / scale)];
+				}
 				keepVisible();
 				request(true);
 			}
@@ -1167,7 +1182,9 @@
 				return [p * X - m * U, p * Y - m * V - E];
 			}
 			function probeField(x, y) {
-				if (!inside(x, y)) return B(x, y);
+				if (!inside(x, y)) {
+					return B(x, y);
+				}
 				const { u, v, a, q, E } = geom,
 					k = (2 * q) / (a * a);
 				return [k * u, k * v - E];
@@ -1176,7 +1193,9 @@
 			// pole field and a bounded Newton step. The second root is its reflection.
 			function findNulls() {
 				const { E, px, py, q, a } = geom;
-				if (!E) return [];
+				if (!E) {
+					return [];
+				}
 				const R = Math.cbrt((2 * q * a) / E);
 				for (let n = 0; n < 32; n++) {
 					let x = R * Math.cos((n * Math.PI) / 16),
@@ -1184,11 +1203,12 @@
 					for (let i = 0; i < 55; i++) {
 						const [bx, by] = B(x, y),
 							err = Math.hypot(bx, by);
-						if (err < 1e-8 && !inside(x, y))
+						if (err < 1e-8 && !inside(x, y)) {
 							return [
 								[x, y],
 								[-x, -y]
 							];
+						}
 						let xx = 0,
 							xy = 0,
 							yy = 0;
@@ -1202,12 +1222,18 @@
 							yy += k * (r - 3 * Y * Y);
 						}
 						const det = xx * yy - xy * xy;
-						if (!Number.isFinite(det) || Math.abs(det) < 1e-16) break;
+						if (!Number.isFinite(det) || Math.abs(det) < 1e-16) {
+							break;
+						}
 						const dx = (yy * bx - xy * by) / det,
 							dy = (xx * by - xy * bx) / det;
 						let step = Math.min(1, (R * 0.5) / Math.hypot(dx, dy));
-						while (step > 0.00005 && Math.hypot(...B(x - dx * step, y - dy * step)) >= err) step *= 0.5;
-						if (step <= 0.00005) break;
+						while (step > 0.00005 && Math.hypot(...B(x - dx * step, y - dy * step)) >= err) {
+							step *= 0.5;
+						}
+						if (step <= 0.00005) {
+							break;
+						}
 						x -= dx * step;
 						y -= dy * step;
 					}
@@ -1227,16 +1253,22 @@
 				let oldX = 0,
 					oldY = 0;
 				for (let i = 0; i < 3200; i++) {
-					if (inside(x, y)) break;
+					if (inside(x, y)) {
+						break;
+					}
 					let [dx, dy] = unit(x, y);
-					if (dx * oldX + dy * oldY < -0.1) break;
+					if (dx * oldX + dy * oldY < -0.1) {
+						break;
+					}
 					oldX = dx;
 					oldY = dy;
 					const [hx, hy] = unit(x + dx * ds * 0.5, y + dy * ds * 0.5);
 					x += hx * ds;
 					y += hy * ds;
 					points.push([x, y]);
-					if (Math.abs(x) > mx || Math.abs(y) > my) break;
+					if (Math.abs(x) > mx || Math.abs(y) > my) {
+						break;
+					}
 				}
 				return points;
 			}
@@ -1257,7 +1289,9 @@
 			function path(c, pts) {
 				c.beginPath();
 				c.moveTo(...pts[0]);
-				for (let j = 1; j < pts.length; j++) c.lineTo(...pts[j]);
+				for (let j = 1; j < pts.length; j++) {
+					c.lineTo(...pts[j]);
+				}
 				c.stroke();
 			}
 			function drawFlux(c) {
@@ -1275,27 +1309,40 @@
 				function mark(line) {
 					for (const [x, y] of line) {
 						const k = index(x, y);
-						for (let a = -5; a <= 5; a++)
+						for (let a = -5; a <= 5; a++) {
 							for (let b = -5; b <= 5; b++) {
 								const j = k + a * cols + b,
 									r = 36 - a * a - b * b;
-								if (r > map[j]) map[j] = r;
+								if (r > map[j]) {
+									map[j] = r;
+								}
 							}
+						}
 					}
 				}
 				const lines = [];
 				function seed(x, y, minGap = 1) {
-					if (Math.abs(x) > halfW || Math.abs(y) > halfH || inside(x, y) || map[index(x, y)] > 36 - 25 * minGap * minGap) return;
+					if (Math.abs(x) > halfW || Math.abs(y) > halfH || inside(x, y) || map[index(x, y)] > 36 - 25 * minGap * minGap) {
+						return;
+					}
 					let line = streamline(x, y);
-					if (line.length < 5) return;
+					if (line.length < 5) {
+						return;
+					}
 					let crowded = 0,
 						open = 0;
 					for (const [a, b] of line) {
-						if (Math.hypot(a - geom.px, b - geom.py) < L * 0.58 || Math.hypot(a + geom.px, b + geom.py) < L * 0.58) continue;
-						if (map[index(a, b)] > 32) crowded++;
+						if (Math.hypot(a - geom.px, b - geom.py) < L * 0.58 || Math.hypot(a + geom.px, b + geom.py) < L * 0.58) {
+							continue;
+						}
+						if (map[index(a, b)] > 32) {
+							crowded++;
+						}
 						open++;
 					}
-					if (crowded > open * 0.36 || open < 2) return;
+					if (crowded > open * 0.36 || open < 2) {
+						return;
+					}
 					lines.push(line);
 					mark(line);
 				}
@@ -1326,9 +1373,13 @@
 				c.strokeStyle = colors.flux;
 				c.fillStyle = colors.arrow;
 				c.globalAlpha = 0.82;
-				for (let line of lines) path(c, line);
+				for (let line of lines) {
+					path(c, line);
+				}
 				c.globalAlpha = 1;
-				if (!s.arrows) return;
+				if (!s.arrows) {
+					return;
+				}
 				const arrows = [],
 					r = (W < 580 ? 6.5 : 8) / scale;
 				for (let i = 0; i < lines.length; i++) {
@@ -1338,9 +1389,15 @@
 					for (let j = 0; j < n; j++) {
 						const p = Math.floor((len * (j + 0.5 + 0.18 * Math.sin(Math.floor(i / 2) * 5.7 + j * 1.2))) / n);
 						const [x, y] = line[p];
-						if (Math.abs(x) > halfW - 13 / scale || Math.abs(y) > halfH - 13 / scale) continue;
-						if (Math.abs(x * u + y * v) < L + r && Math.abs(y * u - x * v) < h + r) continue;
-						if (arrows.some(([a, b]) => (x - a) ** 2 + (y - b) ** 2 < (r * 3.8) ** 2)) continue;
+						if (Math.abs(x) > halfW - 13 / scale || Math.abs(y) > halfH - 13 / scale) {
+							continue;
+						}
+						if (Math.abs(x * u + y * v) < L + r && Math.abs(y * u - x * v) < h + r) {
+							continue;
+						}
+						if (arrows.some(([a, b]) => (x - a) ** 2 + (y - b) ** 2 < (r * 3.8) ** 2)) {
+							continue;
+						}
 						arrows.push([x, y]);
 						arrow(c, x, y, ...unit(x, y), r);
 					}
@@ -1361,7 +1418,11 @@
 							[x, -my],
 							[x, my]
 						]);
-						if (s.arrows) for (let y = -my + 98 / scale; y < my; y += 177 / scale) arrow(c, x, y, 0, -1, 7 / scale);
+						if (s.arrows) {
+							for (let y = -my + 98 / scale; y < my; y += 177 / scale) {
+								arrow(c, x, y, 0, -1, 7 / scale);
+							}
+						}
 					}
 				}
 				c.restore();
@@ -1578,21 +1639,30 @@
 			}
 			function render() {
 				drawID = 0;
-				if (!W || !H) return;
+				if (!W || !H) {
+					return;
+				}
 				configure();
 				if (dirty) {
 					prepare(bg);
-					if (s.iron) drawFilings(bg);
-					else {
-						if (s.earth && s.earthLines) drawEarth(bg);
+					if (s.iron) {
+						drawFilings(bg);
+					} else {
+						if (s.earth && s.earthLines) {
+							drawEarth(bg);
+						}
 						drawFlux(bg);
-						for (let p of nulls) drawNull(bg, ...p);
+						for (let p of nulls) {
+							drawNull(bg, ...p);
+						}
 					}
 					drawMagnet(bg);
 					dirty = false;
 				}
 				prepare(ctx);
-				if (s.compass) drawProbe(ctx);
+				if (s.compass) {
+					drawProbe(ctx);
+				}
 			}
 			function jump() {
 				configure();
@@ -1604,7 +1674,9 @@
 				const distance = p => (p[0] - x) ** 2 + (p[1] - y) ** 2;
 				const target = distance(nulls[0]) <= distance(nulls[1]) ? nulls[0] : nulls[1];
 				const fit = Math.min((W / 2 - compassRadius() - 10) / Math.abs(target[0]), (H / 2 - compassRadius() - 12) / Math.abs(target[1])) / unitScale();
-				if (fit < s.zoom) setZoom(Math.max(0.25, Math.floor(fit * 100) / 100));
+				if (fit < s.zoom) {
+					setZoom(Math.max(0.25, Math.floor(fit * 100) / 100));
+				}
 				s.probe = target.slice();
 				s.compass = true;
 				update(false);
@@ -1620,15 +1692,24 @@
 			let drag = null;
 			function place(x, y, snap) {
 				s.probe = [clamp(x, -W / 2 / scale, W / 2 / scale), clamp(y, -H / 2 / scale, H / 2 / scale)];
-				if (snap) for (const p of nulls) if (Math.hypot(x - p[0], y - p[1]) * scale < 10) s.probe = p.slice();
+				if (snap) {
+					for (const p of nulls) {
+						if (Math.hypot(x - p[0], y - p[1]) * scale < 10) {
+							s.probe = p.slice();
+						}
+					}
+				}
 				request();
 			}
 			overlay.onpointerdown = e => {
-				if (e.button !== 0 || drag) return;
+				if (e.button !== 0 || drag) {
+					return;
+				}
 				const [x, y] = position(e);
 				overlay.setPointerCapture(e.pointerId);
-				if (hitsCompass(x, y)) drag = { dx: x - s.probe[0], dy: y - s.probe[1] };
-				else if (inside(x, y) && Math.abs(x * geom.u + y * geom.v) > geom.L * 0.48) {
+				if (hitsCompass(x, y)) {
+					drag = { dx: x - s.probe[0], dy: y - s.probe[1] };
+				} else if (inside(x, y) && Math.abs(x * geom.u + y * geom.v) > geom.L * 0.48) {
 					drag = { rotate: true, offset: s.angle - Math.atan2(x, -y) / D };
 				} else {
 					if (!s.compass) {
@@ -1647,11 +1728,15 @@
 					overlay.style.cursor = hitsCompass(x, y) || (inside(x, y) && Math.abs(x * geom.u + y * geom.v) > geom.L * 0.48) ? "grab" : "crosshair";
 					return;
 				}
-				if (drag.id !== e.pointerId) return;
+				if (drag.id !== e.pointerId) {
+					return;
+				}
 				if (drag.rotate) {
 					s.angle = (Math.round(Math.atan2(x, -y) / D + drag.offset) + 720) % 360;
 					update();
-				} else place(x - drag.dx, y - drag.dy, true);
+				} else {
+					place(x - drag.dx, y - drag.dy, true);
+				}
 			};
 			overlay.onlostpointercapture = () => {
 				drag = null;
@@ -1659,7 +1744,9 @@
 			};
 			overlay.onkeydown = e => {
 				const dirs = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
-				if (!dirs[e.key]) return;
+				if (!dirs[e.key]) {
+					return;
+				}
 				e.preventDefault();
 				s.compass = true;
 				sync();

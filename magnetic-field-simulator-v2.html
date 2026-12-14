@@ -491,7 +491,7 @@
 					const found = [],
 						nx = 26,
 						ny = 18;
-					for (let i = 0; i < nx; i++)
+					for (let i = 0; i < nx; i++) {
 						for (let j = 0; j < ny; j++) {
 							let x = ((i + 0.5) / nx) * W,
 								y = ((j + 0.5) / ny) * H,
@@ -540,6 +540,7 @@
 							}
 							found.push({ x, y, sep: null });
 						}
+					}
 					nulls = found;
 				}
 				function computeSeps() {
@@ -849,7 +850,9 @@
 						d = [a - LX, LX + a, c - LY, LY + c];
 					let k = 0;
 					for (let i = 1; i < 4; i++) {
-						if (d[i] < d[k]) k = i;
+						if (d[i] < d[k]) {
+							k = i;
+						}
 					}
 					let nx = LX,
 						ny = LY;
@@ -970,7 +973,9 @@
 					}
 					let best = nulls[0];
 					for (const n of nulls) {
-						if (Math.hypot(n.x - comp.x, n.y - comp.y) < Math.hypot(best.x - comp.x, best.y - comp.y)) best = n;
+						if (Math.hypot(n.x - comp.x, n.y - comp.y) < Math.hypot(best.x - comp.x, best.y - comp.y)) {
+							best = n;
+						}
 					}
 					glide = { x0: comp.x, y0: comp.y, x1: best.x, y1: best.y, t0: performance.now() };
 				}
@@ -1014,8 +1019,8 @@
 					ctx.lineWidth = 1.4;
 					ctx.setLineDash([6, 5]);
 					ctx.globalAlpha = 0.75;
-					for (const n of nulls)
-						if (n.sep)
+					for (const n of nulls) {
+						if (n.sep) {
 							for (const s of n.sep) {
 								ctx.beginPath();
 								ctx.moveTo(s[0], s[1]);
@@ -1024,6 +1029,8 @@
 								}
 								ctx.stroke();
 							}
+						}
+					}
 					ctx.setLineDash([]);
 					ctx.globalAlpha = 1;
 					ctx.lineWidth = 2;
@@ -1313,17 +1320,19 @@
 						dirty.trace = true;
 					}
 				}
-				for (const k of RANGES)
+				for (const k of RANGES) {
 					$(k).addEventListener("input", e => {
 						S[k] = +e.target.value;
 						$("o_" + k).textContent = FMT[k](S[k]);
 						onChange(k);
 					});
-				for (const k of CHECKS)
+				}
+				for (const k of CHECKS) {
 					$(k).addEventListener("change", e => {
 						S[k] = e.target.checked;
 						onChange(k);
 					});
+				}
 				document.querySelectorAll("input[name=mode]").forEach(r =>
 					r.addEventListener("change", e => {
 						S.mode = e.target.value;

@@ -29,7 +29,9 @@
 	} catch {
 		/* The page also works with storage disabled. */
 	}
-	if (!["light", "dark"].includes(themeChoice)) themeChoice = null;
+	if (!["light", "dark"].includes(themeChoice)) {
+		themeChoice = null;
+	}
 	let customAngle = false,
 		toastTimer;
 	const numeric = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
@@ -63,8 +65,11 @@
 	function setTheme(choice) {
 		themeChoice = choice;
 		try {
-			if (choice) localStorage.setItem("fieldwork-theme", choice);
-			else localStorage.removeItem("fieldwork-theme");
+			if (choice) {
+				localStorage.setItem("fieldwork-theme", choice);
+			} else {
+				localStorage.removeItem("fieldwork-theme");
+			}
 		} catch {
 			/* Retain this tab's selection when persistence is unavailable. */
 		}
@@ -128,14 +133,21 @@
 		el("plot-hint").hidden = !state.showCompass;
 		el("north-direction").value = customAngle ? "custom" : String(state.angle);
 		el("custom-angle-field").hidden = !customAngle;
-		for (const [id, key, format] of ranges) setRange(id, key, format);
-		for (const [id, key] of switches) el(id).checked = state[key];
+		for (const [id, key, format] of ranges) {
+			setRange(id, key, format);
+		}
+		for (const [id, key] of switches) {
+			el(id).checked = state[key];
+		}
 		updateReadings();
 	}
 
 	function refresh(kind) {
-		if (kind === "physics") view.refreshPhysics();
-		else view.request(kind === "base");
+		if (kind === "physics") {
+			view.refreshPhysics();
+		} else {
+			view.request(kind === "base");
+		}
 		syncControls();
 	}
 
@@ -153,7 +165,9 @@
 	}
 	for (const mode of ["flux", "filings"]) {
 		el("mode-" + mode).addEventListener("click", () => {
-			if (state.mode === mode) return;
+			if (state.mode === mode) {
+				return;
+			}
 			state.mode = mode;
 			refresh("base");
 		});
@@ -175,7 +189,9 @@
 	});
 	el("jump").addEventListener("click", () => {
 		const { point } = view.nearestNull(state.position.x, state.position.y);
-		if (!point) return;
+		if (!point) {
+			return;
+		}
 		state.showCompass = true;
 		view.moveTo(point.x, point.y);
 		syncControls();
@@ -185,7 +201,9 @@
 	el("light-theme").addEventListener("click", () => setTheme("light"));
 	el("dark-theme").addEventListener("click", () => setTheme("dark"));
 	systemTheme.addEventListener("change", () => {
-		if (!themeChoice) updateTheme();
+		if (!themeChoice) {
+			updateTheme();
+		}
 	});
 
 	const expandButton = el("expand"),
@@ -198,7 +216,9 @@
 		expandButton.title = label;
 		expandButton.setAttribute("aria-pressed", String(expanded));
 		el("expand-icon").setAttribute("href", expanded ? "#i-shrink" : "#i-expand");
-		for (const node of document.querySelectorAll(".topbar, .page-intro, .probe-card, .settings-card")) node.inert = expanded;
+		for (const node of document.querySelectorAll(".topbar, .page-intro, .probe-card, .settings-card")) {
+			node.inert = expanded;
+		}
 		if (expanded) {
 			viewCard.setAttribute("role", "dialog");
 			viewCard.setAttribute("aria-modal", "true");
@@ -220,14 +240,20 @@
 	el("guide-open").addEventListener("click", () => guide.showModal());
 	el("guide-close").addEventListener("click", () => guide.close());
 	guide.addEventListener("click", e => {
-		if (e.target !== guide) return;
+		if (e.target !== guide) {
+			return;
+		}
 		const r = guide.getBoundingClientRect();
-		if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) guide.close();
+		if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+			guide.close();
+		}
 	});
 	el("reset").addEventListener("click", () => {
 		Object.assign(state, defaults());
 		customAngle = false;
-		for (const id of ["display-group", "magnet-group", "earth-group", "compass-group"]) el(id).open = id !== "compass-group";
+		for (const id of ["display-group", "magnet-group", "earth-group", "compass-group"]) {
+			el(id).open = id !== "compass-group";
+		}
 		setTheme(null);
 		refresh("physics");
 		toast("Default settings restored");
