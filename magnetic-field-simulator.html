@@ -838,7 +838,7 @@
 					<path d="M2.5 0.5 H16 V11.5 H2.5 A2 2 0 0 1 0.5 9.5 V2.5 A2 2 0 0 1 2.5 0.5 Z" style="fill: var(--north)"></path>
 				</svg>
 				<h1>Magnetic field simulator</h1>
-				<p>A bar magnet in the Earth’s field</p>
+				<p>A bar magnet in the Earth's field</p>
 			</div>
 			<div class="bar-actions">
 				<span class="toast" id="toast" role="status"></span>
@@ -866,13 +866,13 @@
 					</svg>
 					<div>
 						<b>Geographic north</b>
-						<span id="earthHud">Earth’s field 30 µT</span>
+						<span id="earthHud">Earth's field 30 &#xB5;T</span>
 					</div>
 				</div>
 
 				<div class="hud hud-card legend" id="legend" aria-hidden="true" hidden>
 					<div class="lg-row"><i class="lg-line"></i><span id="lgMagnetText">Field line from the magnet</span></div>
-					<div class="lg-row" id="lgEarth"><i class="lg-line lg-earth"></i>Earth’s field line</div>
+					<div class="lg-row" id="lgEarth"><i class="lg-line lg-earth"></i>Earth's field line</div>
 					<div class="lg-row" id="lgSep"><i class="lg-line lg-sep"></i>Line through a null point</div>
 					<div class="lg-row" id="lgNull"><i class="lg-null"></i><span id="lgNullText">Null point</span></div>
 				</div>
@@ -885,19 +885,19 @@
 					<dl class="ro-grid">
 						<div>
 							<dt>Resultant</dt>
-							<dd id="roNet">–</dd>
+							<dd id="roNet">&#x2013;</dd>
 						</div>
 						<div>
 							<dt>Needle points</dt>
-							<dd id="roDir">–</dd>
+							<dd id="roDir">&#x2013;</dd>
 						</div>
 						<div>
 							<dt><i class="sw sw-magnet"></i>Magnet</dt>
-							<dd id="roMag">–</dd>
+							<dd id="roMag">&#x2013;</dd>
 						</div>
 						<div>
 							<dt><i class="sw sw-earth"></i>Earth</dt>
-							<dd id="roEarth">–</dd>
+							<dd id="roEarth">&#x2013;</dd>
 						</div>
 					</dl>
 					<div class="ro-bar" aria-hidden="true"><span id="roBar"></span></div>
@@ -944,7 +944,7 @@
 							<input type="checkbox" class="switch" data-key="showNulls"/>
 						</label>
 						<label class="toggle">
-							<span>Colour the Earth’s field lines</span>
+							<span>Colour the Earth's field lines</span>
 							<input type="checkbox" class="switch" data-key="tintEarth"/>
 						</label>
 					</div>
@@ -976,9 +976,9 @@
 				</section>
 
 				<section class="group" aria-labelledby="hEarth">
-					<h2 id="hEarth">Earth’s field</h2>
+					<h2 id="hEarth">Earth's field</h2>
 					<label class="toggle">
-						<span>Include the Earth’s field</span>
+						<span>Include the Earth's field</span>
 						<input type="checkbox" class="switch" data-key="earthOn"/>
 					</label>
 					<div class="field" id="earthStrengthField">
@@ -1010,9 +1010,9 @@
 
 				<section class="group about" aria-labelledby="hAbout">
 					<h2 id="hAbout">About the model</h2>
-					<p>The magnet is a uniformly magnetised bar seen in cross-section. The Earth’s field is its horizontal part. The compass needle and every grain of powder line up with the resultant of the two, so near the magnet its field takes over, and far away the Earth’s does.</p>
+					<p>The magnet is a uniformly magnetised bar seen in cross-section. The Earth's field is its horizontal part. The compass needle and every grain of powder line up with the resultant of the two, so near the magnet its field takes over, and far away the Earth's does.</p>
 					<p>Field lines are spaced by equal amounts of flux, so where they crowd together the field is stronger. A null point is where the two fields are equal and opposite and cancel.</p>
-					<p>With the field view focused, <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> move the compass (hold <kbd>Shift</kbd> for bigger steps) and <kbd>[</kbd> <kbd>]</kbd> rotate the magnet.</p>
+					<p>With the field view focused, <kbd>&#x2190;</kbd> <kbd>&#x2191;</kbd> <kbd>&#x2192;</kbd> <kbd>&#x2193;</kbd> move the compass (hold <kbd>Shift</kbd> for bigger steps) and <kbd>[</kbd> <kbd>]</kbd> rotate the magnet.</p>
 				</section>
 			</aside>
 		</main>
@@ -1031,7 +1031,7 @@
 
 				const TAU = Math.PI * 2;
 				const DEG = Math.PI / 180;
-				const Q_REF = 84000; // Pole strength at 100 % (µT·unit). Puts the null points ≈270 units from the centre.
+				const Q_REF = 84000; // Pole strength at 100 % (\xB5T\xB7unit). Puts the null points \u2248270 units from the centre.
 				const BAR_LENGTH = 180; // World units at 100 % length.
 				const BAR_WIDTH = 46;
 				const WORLD_SPAN = 880; // World units that fit across the shorter side of the view.
@@ -1083,8 +1083,8 @@
 					lineDensity: v => String(v),
 					magnetStrength: v => v + "%",
 					magnetLength: v => v + "%",
-					magnetAngle: v => v + "° " + windOf(v),
-					earthStrength: v => v + " µT",
+					magnetAngle: v => v + "\xB0 " + windOf(v),
+					earthStrength: v => v + " \xB5T",
 					compassSize: v => v + " px"
 				};
 
@@ -1126,12 +1126,12 @@
 						return (v / 1000).toFixed(v >= 10000 ? 1 : 2) + " mT";
 					}
 					if (v >= 100) {
-						return v.toFixed(0) + " µT";
+						return v.toFixed(0) + " \xB5T";
 					}
 					if (v >= 10) {
-						return v.toFixed(1) + " µT";
+						return v.toFixed(1) + " \xB5T";
 					}
-					return v.toFixed(2) + " µT";
+					return v.toFixed(2) + " \xB5T";
 				}
 
 				/* =========================================================
@@ -1195,12 +1195,12 @@
 				Physics: a 2-D bar magnet plus a uniform Earth field.
 
 				Each end face of the bar carries a uniform sheet of magnetic
-				"charge" (+ on the north face, − on the south face). In 2-D this
-				gives closed forms for both the field B and the stream function ψ,
-				with B = (∂ψ/∂y, −∂ψ/∂x). Field lines are the contours of ψ, so
-				drawing them at equal steps of ψ spaces them by equal flux.
+				"charge" (+ on the north face, \u2212 on the south face). In 2-D this
+				gives closed forms for both the field B and the stream function \u3C8,
+				with B = (\u2202\u3C8/\u2202y, \u2212\u2202\u3C8/\u2202x). Field lines are the contours of \u3C8, so
+				drawing them at equal steps of \u3C8 spaces them by equal flux.
 
-				World units: x to the right, y downwards, north is −y.
+				World units: x to the right, y downwards, north is \u2212y.
 				========================================================= */
 
 				function faceIntegral(t, v) {
@@ -1420,7 +1420,7 @@
 					return found;
 				}
 
-				/* ---------- Field line tracer (RK4 along the unit field, kept on its ψ contour) ---------- */
+				/* ---------- Field line tracer (RK4 along the unit field, kept on its \u3C8 contour) ---------- */
 
 				const Tracer = (function () {
 					const b = { x: 0, y: 0 };
@@ -1492,7 +1492,7 @@
 							Field.total(nx, ny, b);
 							const g2 = b.x * b.x + b.y * b.y;
 							if (level !== null && g2 > 1e-18) {
-								// One Newton step back onto the contour ψ = level (∇ψ = (−By, Bx)).
+								// One Newton step back onto the contour \u3C8 = level (\u2207\u3C8 = (\u2212By, Bx)).
 								const err = Field.psi(nx, ny) - level;
 								let cx = (err * b.y) / g2;
 								let cy = (-err * b.x) / g2;
@@ -1521,7 +1521,7 @@
 					return { trace };
 				})();
 
-				// Walks a polyline path, finds every crossing of a ψ level where the field
+				// Walks a polyline path, finds every crossing of a \u3C8 level where the field
 				// points along the path's normal, and calls back with the crossing point.
 				function seedsAlong(path, dpsi, cb) {
 					const b = { x: 0, y: 0 };
@@ -2127,12 +2127,6 @@
 					ctx.clip();
 					ctx.fillStyle = P.north;
 					ctx.fillRect(0, -W / 2, L / 2 + 1, W);
-					const sheen = ctx.createLinearGradient(0, -W / 2, 0, W / 2);
-					sheen.addColorStop(0, "rgba(255, 255, 255, 0.26)");
-					sheen.addColorStop(0.42, "rgba(255, 255, 255, 0.04)");
-					sheen.addColorStop(1, "rgba(0, 0, 0, 0.2)");
-					ctx.fillStyle = sheen;
-					ctx.fillRect(-L / 2, -W / 2, L, W);
 					ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
 					ctx.fillRect(-0.5, -W / 2, 1, W);
 					ctx.restore();
@@ -2544,7 +2538,7 @@
 						ctx.textBaseline = "middle";
 						const lx = Field.mx * (r + 20);
 						const ly = Field.my * (r + 20);
-						haloText(ctx, "N pole " + state.magnetAngle + "°", lx, ly, P.ink);
+						haloText(ctx, "N pole " + state.magnetAngle + "\xB0", lx, ly, P.ink);
 					}
 					ctx.restore();
 				}
@@ -2594,11 +2588,11 @@
 					}
 					const r = reading;
 					const isNull = r.state === "null";
-					setText(ro.net, "net", isNull ? "≈ 0 µT" : fmtB(r.net));
-					setText(ro.dir, "dir", isNull ? "Any way" : (Math.round(r.bearing) % 360) + "° " + windOf(r.bearing));
+					setText(ro.net, "net", isNull ? "\u2248 0 \xB5T" : fmtB(r.net));
+					setText(ro.dir, "dir", isNull ? "Any way" : (Math.round(r.bearing) % 360) + "\xB0 " + windOf(r.bearing));
 					setText(ro.mag, "mag", fmtB(r.mag));
 					setText(ro.earth, "earth", r.earth > 0 ? fmtB(r.earth) : "Off");
-					setText(ro.state, "label", isNull ? "Null point" : r.state === "magnet" ? "Magnet’s field stronger" : "Earth’s field stronger");
+					setText(ro.state, "label", isNull ? "Null point" : r.state === "magnet" ? "Magnet's field stronger" : "Earth's field stronger");
 					if (roCache.kind !== r.state) {
 						roCache.kind = r.state;
 						ro.state.className = "ro-state is-" + r.state;
@@ -2633,7 +2627,7 @@
 					$("lgNull").hidden = !showNull;
 					$("lgNullText").textContent = count === 1 ? "Null point" : count + " null points";
 					northHud.classList.toggle("is-off", !state.earthOn);
-					earthHud.textContent = state.earthOn ? "Earth’s field " + state.earthStrength + " µT" : "Earth’s field off";
+					earthHud.textContent = state.earthOn ? "Earth's field " + state.earthStrength + " \xB5T" : "Earth's field off";
 				}
 
 				function updateNullUI() {
@@ -2641,9 +2635,9 @@
 					toNullBtn.disabled = !state.compassOn || count === 0;
 					let note;
 					if (!state.earthOn) {
-						note = "Null points appear only when the Earth’s field is included.";
+						note = "Null points appear only when the Earth's field is included.";
 					} else if (count === 0) {
-						note = "No null point is in view. Weaken the magnet or strengthen the Earth’s field to bring one closer.";
+						note = "No null point is in view. Weaken the magnet or strengthen the Earth's field to bring one closer.";
 					} else if (count === 1) {
 						note = "One null point is in view.";
 					} else {
