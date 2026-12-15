@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+		<title>Shimmering Stars</title>
+		<style type="text/css">
+			:root {
+				--outline-colour: goldenrod;
+				--outline-filter: drop-shadow(1pt 0 0 var(--outline-colour)) drop-shadow(-1pt 0 0 var(--outline-colour)) drop-shadow(0 1pt 0 var(--outline-colour)) drop-shadow(0 -1pt 0 var(--outline-colour));
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				position: relative;
+				height: 100vh;
+				height: 100dvh;
+				overflow: hidden;
+				background-color: #151515;
+				background-color: color-mix(in srgb, black 87.5%, darkgrey);
+				color: lightgrey;
+				font-family: sans-serif;
+				padding: 0;
+				margin: 0;
+			}
+			.shimmer-wrapper {
+				position: absolute;
+				top: 0;
+				left: 0;
+				--shimmer-loop: var(--period, 1.5s) ease-in-out var(--phase, 0s) infinite;
+				animation: shimmer var(--shimmer-loop);
+			}
+			.star {
+				width: min(2rem, var(--size-limit, 2rem));
+				aspect-ratio: 1;
+				clip-path: var(--outline);
+				background: gold;
+				animation: chroma var(--shimmer-loop);
+			}
+			@keyframes chroma {
+				0%,
+				100% {
+					background: gold;
+				}
+				50% {
+					background: color-mix(in srgb, gold 75%, white);
+				}
+			}
+			@keyframes shimmer {
+				0%,
+				100% {
+					filter: drop-shadow(0 0 1rem orange);
+				}
+				50% {
+					filter: drop-shadow(0 0 2rem darkred) var(--outline-filter);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<!-- *** -->
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<div class="shimmer-wrapper"><div class="star"></div></div>
+		<script>
+			// Use one outer radius as the unit of length. The visible outline, collision
+			// edges and moment of inertia all describe the same solid pentagram.
+			const PI = Math.PI;
+			const inner = Math.cos((2 * PI) / 5) / Math.cos(PI / 5);
+			const outline = Array.from({ length: 10 }, (_, i) => {
+				const r = i % 2 ? inner : 1,
+					a = (i * PI) / 5;
+				return { x: r * Math.sin(a), y: -r * Math.cos(a) };
+			});
+			document.body.style.setProperty("--outline", "polygon(" + outline.map(p => `${50 + p.x * 50}% ${50 + p.y * 50}%`).join(",") + ")");
+
+			const side = Math.hypot(outline[1].x, outline[1].y + 1);
+			const tipCos = Math.cos((2 * PI) / 5); // Limit normals to the exposed side of a tip.
+			// Each of the ten equal triangles has its third vertex at the center.
+			const inertia = (1 + inner * inner + inner * Math.cos(PI / 5)) / 6;
+			const restitution = 0.95;
+			const friction = 0.16;
+			const margin = 0.015; // 0.24 CSS pixels between outlines at the default size
+			const tick = 1 / 120;
+			const random = (lo, hi) => lo + (hi - lo) * Math.random();
+
+			const stars = Array.from(document.querySelectorAll(".shimmer-wrapper"), element => {
+				const heading = random(0, 2 * PI),
+					speed = random(0.6, 1.35);
+				const spin = random(PI / 2, PI) * (Math.random() < 0.5 ? -1 : 1);
+				element.style.setProperty("--period", random(1, 2) + "s");
+				element.style.setProperty("--phase", random(-2, 0) + "s");
+				return {
+					element,
+					face: element.firstElementChild,
+					x: 0,
+					y: 0,
+					angle: random(0, 2 * PI),
+					vx: speed * Math.cos(heading),
+					vy: speed * Math.sin(heading),
+					spin,
+					invMass: 1,
+					invI: 1 / inertia,
+					vertices: outline.map(() => ({}))
+				};
+			});
+			const wall = { x: 0, y: 0, vx: 0, vy: 0, spin: 0, invMass: 0, invI: 0 };
+			let width, height, radius;
+
+			function transform(star) {
+				const c = Math.cos(star.angle),
+					s = Math.sin(star.angle);
+				const vertices = star.vertices;
+				for (let i = 0; i < outline.length; i++) {
+					const v = vertices[i],
+						p = outline[i];
+					v.rx = c * p.x - s * p.y;
+					v.ry = s * p.x + c * p.y;
+					v.x = star.x + v.rx;
+					v.y = star.y + v.ry;
+				}
+				for (let i = 0; i < vertices.length; i++) {
+					const v = vertices[i],
+						next = vertices[(i + 1) % vertices.length];
+					v.nx = (next.ry - v.ry) / side;
+					v.ny = (v.rx - next.rx) / side;
+				}
+			}
+
+			// An impulse along an axis changes both velocity and spin. The signed
+			// lever arms are the 2D cross products of each contact offset with the axis.
+			function axis(a, b, x, y, nx, ny) {
+				const ra = (x - a.x) * ny - (y - a.y) * nx;
+				const rb = (x - b.x) * ny - (y - b.y) * nx;
+				const mass = 1 / (a.invMass + b.invMass + ra * ra * a.invI + rb * rb * b.invI);
+				return { a, b, nx, ny, ra, rb, mass, impulse: 0 };
+			}
+
+			function relativeSpeed({ a, b, nx, ny, ra, rb }) {
+				return (a.vx - b.vx) * nx + (a.vy - b.vy) * ny + a.spin * ra - b.spin * rb;
+			}
+
+			function solveAxis(c, target, lower, upper) {
+				const { a, b, nx, ny, ra, rb } = c;
+				const wanted = c.impulse + (target - relativeSpeed(c)) * c.mass;
+				const total = Math.max(lower, Math.min(upper, wanted));
+				const delta = total - c.impulse;
+				c.impulse = total;
+				a.vx += delta * nx * a.invMass;
+				a.vy += delta * ny * a.invMass;
+				a.spin += delta * ra * a.invI;
+				b.vx -= delta * nx * b.invMass;
+				b.vy -= delta * ny * b.invMass;
+				b.spin -= delta * rb * b.invI;
+			}
+
+			const contacts = [];
+			function contact(a, b, x, y, nx, ny) {
+				const normal = axis(a, b, x, y, nx, ny);
+				const tangent = axis(a, b, x, y, -ny, nx);
+				const closing = -relativeSpeed(normal);
+				const bounce = closing > 0.04 ? restitution * closing : 0;
+				contacts.push({ normal, tangent, bounce, rebound: 0 });
+			}
+
+			function resolveContacts() {
+				// Solve simultaneous normal impacts first, using the approach speeds
+				// measured before any impulse (e.g. a point touching both notch faces).
+				for (let pass = 0; pass < 12; pass++) {
+					for (const { normal, bounce } of contacts) {
+						if (bounce > 0) {
+							solveAxis(normal, bounce, 0, Infinity);
+						}
+					}
+				}
+				// Friction may alter the rebound through torque. Reapplying restitution
+				// here would add energy, so only prevent renewed inward motion.
+				for (const c of contacts) {
+					c.rebound = c.normal.impulse;
+				}
+				for (let pass = 0; pass < 8; pass++) {
+					for (const { normal, tangent, rebound } of contacts) {
+						solveAxis(normal, 0, rebound, Infinity);
+						const limit = friction * normal.impulse;
+						solveAxis(tangent, 0, -limit, limit);
+					}
+				}
+			}
+
+			// Only convex tips can make first contact with another polygon's boundary.
+			// Test both directions, retaining both faces when a tip enters a notch.
+			function tipContacts(a, b, includeTipPairs) {
+				for (let i = 0; i < a.vertices.length; i += 2) {
+					const p = a.vertices[i];
+					for (let j = 0; j < b.vertices.length; j++) {
+						const q = b.vertices[j];
+						const dx = p.x - q.x,
+							dy = p.y - q.y;
+						if (includeTipPairs && j % 2 === 0) {
+							const d2 = dx * dx + dy * dy;
+							if (d2 > 0 && d2 <= margin * margin) {
+								const d = Math.sqrt(d2),
+									nx = dx / d,
+									ny = dy / d;
+								if (p.rx * nx + p.ry * ny <= -tipCos && q.rx * nx + q.ry * ny >= tipCos) {
+									contact(a, b, p.x - dx / 2, p.y - dy / 2, nx, ny);
+								}
+							}
+						}
+						const { nx, ny } = q;
+						const distance = dx * nx + dy * ny;
+						if (distance < 0 || distance > margin) {
+							continue;
+						}
+						const along = dy * nx - dx * ny;
+						if (along <= 0 || along >= side) {
+							continue;
+						}
+						if (p.rx * nx + p.ry * ny > -tipCos + 1e-10) {
+							continue;
+						}
+						contact(a, b, p.x - (nx * distance) / 2, p.y - (ny * distance) / 2, nx, ny);
+					}
+				}
+			}
+
+			function detectContacts() {
+				contacts.length = 0;
+				const gap = margin / 2;
+				for (let i = 0; i < stars.length; i++) {
+					const a = stars[i];
+					transform(a);
+					if (a.x <= 1 + gap || a.x >= width - 1 - gap || a.y <= 1 + gap || a.y >= height - 1 - gap) {
+						for (let k = 0; k < a.vertices.length; k += 2) {
+							const p = a.vertices[k];
+							if (p.x <= gap) {
+								contact(a, wall, p.x, p.y, 1, 0);
+							}
+							if (p.x >= width - gap) {
+								contact(a, wall, p.x, p.y, -1, 0);
+							}
+							if (p.y <= gap) {
+								contact(a, wall, p.x, p.y, 0, 1);
+							}
+							if (p.y >= height - gap) {
+								contact(a, wall, p.x, p.y, 0, -1);
+							}
+						}
+					}
+					for (let j = 0; j < i; j++) {
+						const b = stars[j],
+							dx = a.x - b.x,
+							dy = a.y - b.y;
+						if (dx * dx + dy * dy > (2 + margin) ** 2) {
+							continue;
+						}
+						tipContacts(a, b, true);
+						tipContacts(b, a, false);
+					}
+				}
+			}
+
+			function simulate(seconds) {
+				while (seconds > 0) {
+					detectContacts();
+					if (contacts.length) {
+						resolveContacts();
+					}
+					// Bound the travel of *any* two points by less than the contact
+					// margin, even with opposing velocities and rapidly spinning tips.
+					let fastest = 0;
+					for (const s of stars) {
+						fastest = Math.max(fastest, Math.sqrt(s.vx * s.vx + s.vy * s.vy) + Math.abs(s.spin));
+					}
+					const dt = Math.min(seconds, (0.4 * margin) / fastest);
+					for (const s of stars) {
+						s.x += s.vx * dt;
+						s.y += s.vy * dt;
+						s.angle = (s.angle + s.spin * dt) % (2 * PI);
+					}
+					seconds -= dt;
+				}
+			}
+
+			// Gentle ambient motion keeps the field alive as friction dissipates energy.
+			// It preserves the heading and spin direction left by the last impact.
+			function sustainMotion(dt) {
+				for (const s of stars) {
+					const speed = Math.hypot(s.vx, s.vy);
+					if (speed > 0 && speed < 0.85) {
+						const scale = 1 + ((0.85 - speed) * dt) / (20 * speed);
+						s.vx *= scale;
+						s.vy *= scale;
+					}
+					if (Math.abs(s.spin) < 1.7) {
+						s.spin += ((Math.sign(s.spin) * 1.7 - s.spin) * dt) / 20;
+					}
+				}
+			}
+
+			function draw() {
+				for (const s of stars) {
+					s.element.style.transform = `translate(${(s.x - 1) * radius}px, ${(s.y - 1) * radius}px)`;
+					s.face.style.transform = `rotate(${s.angle}rad)`;
+				}
+			}
+
+			function resize() {
+				const w = document.body.clientWidth,
+					h = document.body.clientHeight;
+				if (!w || !h) {
+					return;
+				}
+				// Reduce the 2rem size only in viewports too crowded for 32 stars.
+				let cell = 0,
+					columns = 1;
+				for (let n = 1; n <= stars.length; n++) {
+					const size = Math.min(w / n, h / Math.ceil(stars.length / n));
+					if (size > cell) {
+						cell = size;
+						columns = n;
+					}
+				}
+				document.body.style.setProperty("--size-limit", 0.7 * cell + "px");
+				radius = stars[0].element.getBoundingClientRect().width / 2;
+				const oldWidth = width,
+					oldHeight = height;
+				width = w / radius;
+				height = h / radius;
+				if (width === oldWidth && height === oldHeight) {
+					return draw();
+				}
+
+				// Start with clear space around every star. On resize, prefer each
+				// star's previous fractional position and keep its current momentum.
+				const pad = 1 + margin;
+				let placedCount = 0;
+				// Give one pair approaching initial velocities so even a spacious
+				// screen shows an encounter soon. All subsequent motion is simulated.
+				if (!oldWidth && Math.min(width, height) > 10) {
+					const cx = random(width * 0.32, width * 0.68);
+					const cy = random(height * 0.32, height * 0.68);
+					const axisAngle = random(0, 2 * PI);
+					for (const s of stars.slice(0, 2)) {
+						const a = axisAngle + placedCount * PI;
+						s.x = cx - 2 * Math.cos(a);
+						s.y = cy - 2 * Math.sin(a);
+						const heading = a + random(-0.15, 0.15);
+						const speed = random(1.05, 1.35);
+						s.vx = speed * Math.cos(heading);
+						s.vy = speed * Math.sin(heading);
+						placedCount++;
+					}
+				}
+				for (let i = placedCount; i < stars.length; i++) {
+					const s = stars[i];
+					const x = oldWidth ? (s.x * width) / oldWidth : 0;
+					const y = oldHeight ? (s.y * height) / oldHeight : 0;
+					let placed = false;
+					for (let attempt = 0; attempt < 200; attempt++) {
+						if (oldWidth && attempt < 100) {
+							const spread = 0.16 * attempt;
+							s.x = Math.max(pad, Math.min(width - pad, x + random(-spread, spread)));
+							s.y = Math.max(pad, Math.min(height - pad, y + random(-spread, spread)));
+						} else {
+							s.x = random(pad, width - pad);
+							s.y = random(pad, height - pad);
+						}
+						placed = true;
+						for (let j = 0; j < i; j++) {
+							if ((stars[j].x - s.x) ** 2 + (stars[j].y - s.y) ** 2 < (2 * pad) ** 2) {
+								placed = false;
+								break;
+							}
+						}
+						if (placed) {
+							break;
+						}
+					}
+					if (!placed) {
+						const rows = Math.ceil(stars.length / columns);
+						stars.forEach((star, k) => {
+							star.x = (((k % columns) + 0.5) * width) / columns;
+							star.y = ((Math.floor(k / columns) + 0.5) * height) / rows;
+						});
+						break;
+					}
+				}
+				draw();
+			}
+
+			let lastTime,
+				pending = 0;
+			function animate(time) {
+				const elapsed = (time - (lastTime ?? time)) / 1000;
+				lastTime = time;
+				pending += Math.min(elapsed, 0.1);
+				while (pending >= tick) {
+					sustainMotion(tick);
+					simulate(tick);
+					pending -= tick;
+				}
+				draw();
+				requestAnimationFrame(animate);
+			}
+
+			resize();
+			window.addEventListener("resize", resize);
+			document.addEventListener("visibilitychange", () => {
+				lastTime = undefined;
+			});
+			requestAnimationFrame(animate);
+		</script>
+	</body>
+</html>
